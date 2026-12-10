@@ -8,9 +8,9 @@
     <p class="mt-4">¿Quieres eliminar «@Model.Titulo»?</p>
 
     <form asp-action="Eliminar" asp-route-id="@Model.Id" method="post" class="mt-6 flex gap-4">
-        <button type="submit" class="rounded-lg bg-red-700 px-4 py-2 font-semibold text-white hover:bg-red-800">
+        <button type="submit" class="btn btn-error">
             Eliminar
         </button>
-        <a asp-action="Index" class="px-4 py-2">Cancelar</a>
+        <a asp-action="Index" class="btn btn-ghost">Cancelar</a>
     </form>
 </div>

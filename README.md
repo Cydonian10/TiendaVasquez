@@ -26,3 +26,5 @@ dotnet run
 La contraseña y los demás valores de la cadena de conexión deben coincidir con `.env`. Si cambias `POSTGRES_PORT`, actualiza también `Port` en la cadena de conexión. El archivo `.env` configura Compose; la aplicación obtiene la cadena desde secretos de usuario o la variable de entorno `ConnectionStrings__DefaultConnection`. El volumen `postgres_data` conserva los datos al detener el contenedor con `docker compose down`. Los valores de usuario, contraseña y base de datos inicializan un volumen nuevo; cambiarlos después no modifica una base existente. La sección «Tareas» contiene un ejemplo CRUD con validación, mapeo manual, casos de uso y repositorios.
 
 Para recompilar los estilos automáticamente, ejecuta `npm run css:watch` en otra terminal. Antes de publicar, ejecuta `npm run css:build`. Fredoka se carga desde Google Fonts: admite 400 y 600 y llega hasta 700; al solicitar 800, el navegador utiliza el peso más cercano disponible.
+
+Los componentes visuales utilizan daisyUI sobre Tailwind CSS v4. Para botones, usa clases como `btn btn-primary`, `btn btn-ghost` o `btn btn-error`; el tema predeterminado se configura en `Styles/tailwind.css`.

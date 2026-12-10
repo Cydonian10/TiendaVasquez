@@ -5,12 +5,12 @@
 
 <div class="mx-auto max-w-xl">
     <h1 class="text-3xl font-semibold">@Model.Titulo</h1>
-    <p class="mt-4 text-slate-600">
+    <p class="badge mt-4 @(Model.Completada ? "badge-success" : "badge-ghost")">
         Estado: @(Model.Completada ? "Completada" : "Pendiente")
     </p>
 
     <div class="mt-6 flex gap-4">
-        <a asp-action="Editar" asp-route-id="@Model.Id" class="font-semibold text-sky-700">Editar</a>
-        <a asp-action="Index" class="text-slate-600">Volver</a>
+        <a asp-action="Editar" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+        <a asp-action="Index" class="btn btn-ghost">Volver</a>
     </div>
 </div>

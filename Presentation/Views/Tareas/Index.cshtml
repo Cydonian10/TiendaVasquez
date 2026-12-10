@@ -11,13 +11,13 @@
         </div>
 
         <a asp-action="Crear"
-           class="rounded-lg bg-sky-700 px-4 py-2 font-semibold text-white hover:bg-sky-800">
+           class="btn btn-primary">
             Nueva tarea
         </a>
     </div>
     @if (Model.Count == 0)
     {
-            <p class="mt-8 rounded-xl bg-white p-6 text-slate-600">
+            <p class="alert mt-8">
                 Todavía no hay tareas. Crea la primera para empezar.
             </p>
     }
@@ -26,20 +26,22 @@
         <ul class="mt-8 space-y-3">
         @foreach (var tarea in Model)
         {
-            <li class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4">
+            <li class="card card-border bg-base-100">
+              <div class="card-body flex-row flex-wrap items-center justify-between gap-4 p-4">
                 <div>
                     <a asp-action="Detalles" asp-route-id="@tarea.Id" class="font-semibold hover:text-sky-700">
                         @tarea.Titulo
                     </a>
-                    <p class="text-sm text-slate-600">
+                    <p class="badge @(tarea.Completada ? "badge-success" : "badge-ghost")">
                         @(tarea.Completada ? "Completada" : "Pendiente")
                     </p>
                 </div>
 
                 <div class="flex gap-4 text-sm font-semibold">
-                    <a asp-action="Editar" asp-route-id="@tarea.Id" class="text-sky-700">Editar</a>
-                    <a asp-action="Eliminar" asp-route-id="@tarea.Id" class="text-red-700">Eliminar</a>
+                    <a asp-action="Editar" asp-route-id="@tarea.Id" class="btn btn-ghost btn-sm">Editar</a>
+                    <a asp-action="Eliminar" asp-route-id="@tarea.Id" class="btn btn-error btn-outline btn-sm">Eliminar</a>
                 </div>
+              </div>
             </li>
         }
         </ul>
