@@ -1,0 +1,10 @@
+using TiendaVasquez.Domain.UseCases.Usuarios;
+using TiendaVasquez.Models;
+namespace TiendaVasquez.Presentation.Mappers;
+
+public static class UsuarioMapper
+{
+    public static DatosUsuario ADatos(UsuarioFormulario f) => new(f.Nombre, f.ApellidoPaterno, f.ApellidoMaterno, f.FechaNacimiento!.Value, f.Dni, f.Email, f.Password, f.Rol);
+    public static UsuarioFormulario AFormulario(UsuarioDetalle u) => new() { Nombre = u.Nombre, ApellidoPaterno = u.ApellidoPaterno, ApellidoMaterno = u.ApellidoMaterno, FechaNacimiento = u.FechaNacimiento, Dni = u.Dni, Email = u.Email, Rol = u.Rol };
+    public static UsuariosListado AListado(ResultadoListadoUsuarios r) => new(r.Usuarios.Select(u => new UsuarioFila(u.Id, u.Email, u.Nombre, u.Dni, u.Rol)).ToList(), r.Pagina, r.TotalPaginas, r.Buscar, r.Rol);
+}

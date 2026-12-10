@@ -39,6 +39,7 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 builder.Services.ConfigureApplicationCookie(options => { options.LoginPath = "/"; options.AccessDeniedPath = "/Home/AccesoDenegado"; });
 
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<TareaRepository>();
 builder.Services.AddScoped<ITareaRepository>(services => services.GetRequiredService<TareaRepository>());
 builder.Services.AddScoped<ITareaRepositoryQuery>(services => services.GetRequiredService<TareaRepository>());
