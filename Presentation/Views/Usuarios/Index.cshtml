@@ -1,16 +1,15 @@
 @model TiendaVasquez.Models.UsuariosListado
 @{ ViewData["Title"] = "Usuarios"; }
 <div class="flex flex-wrap items-end justify-between gap-4"><div><h1 class="text-3xl font-semibold tracking-tight">Usuarios</h1><p class="mt-2 text-slate-500">Administra las cuentas y los datos de las personas.</p></div><a asp-action="Crear" class="btn border-0 bg-indigo-600 text-white hover:bg-indigo-700">+ Nuevo usuario</a></div>
-@if (TempData["Mensaje"] is string mensaje) { <div class="alert alert-success mt-6">@mensaje</div> }
 <div class="mt-7 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
     <form method="get" class="flex flex-wrap gap-3 border-b border-slate-200 p-4">
         <input name="buscar" value="@Model.Buscar" placeholder="Buscar por nombre, correo o DNI" class="input input-bordered w-full max-w-sm" />
         <select name="rol" class="select select-bordered"><option value="">Todos los roles</option><option value="ADMIN" selected="@(Model.Rol == "ADMIN")">Administrador</option><option value="CLIENTE" selected="@(Model.Rol == "CLIENTE")">Cliente</option></select>
         <button class="btn btn-outline" type="submit">Filtrar</button><a asp-action="Index" class="btn btn-ghost">Limpiar</a>
     </form>
-    <div class="overflow-x-auto"><table class="table"><thead class="bg-slate-50 text-slate-500"><tr><th>Persona</th><th>DNI</th><th>Correo</th><th>Rol</th></tr></thead><tbody>
-        @foreach (var usuario in Model.Usuarios) { <tr><td class="font-medium">@usuario.Nombre</td><td>@usuario.Dni</td><td>@usuario.Email</td><td><span class="badge badge-soft badge-primary">@(string.IsNullOrEmpty(usuario.Rol) ? "Sin rol" : usuario.Rol)</span></td></tr> }
-        @if (Model.Usuarios.Count == 0) { <tr><td colspan="4" class="py-10 text-center text-slate-500">No se encontraron usuarios.</td></tr> }
+    <div class="overflow-x-auto"><table class="table"><thead class="bg-slate-50 text-slate-500"><tr><th>Persona</th><th>DNI</th><th>Correo</th><th>Rol</th><th>Acciones</th></tr></thead><tbody>
+        @foreach (var usuario in Model.Usuarios) { <tr><td class="font-medium">@usuario.Nombre</td><td>@usuario.Dni</td><td>@usuario.Email</td><td><span class="badge badge-soft badge-primary">@(string.IsNullOrEmpty(usuario.Rol) ? "Sin rol" : usuario.Rol)</span></td><td><a asp-action="Editar" asp-route-id="@usuario.Id" class="link link-primary">Editar</a></td></tr> }
+        @if (Model.Usuarios.Count == 0) { <tr><td colspan="5" class="py-10 text-center text-slate-500">No se encontraron usuarios.</td></tr> }
     </tbody></table></div>
     <div class="flex items-center justify-between border-t border-slate-200 p-4 text-sm text-slate-500"><span>Página @Model.Pagina de @Model.TotalPaginas</span><div class="join"><a class="join-item btn btn-sm @(Model.Pagina == 1 ? "btn-disabled" : "")" asp-action="Index" asp-route-pagina="@(Model.Pagina - 1)" asp-route-buscar="@Model.Buscar" asp-route-rol="@Model.Rol">Anterior</a><a class="join-item btn btn-sm @(Model.Pagina == Model.TotalPaginas ? "btn-disabled" : "")" asp-action="Index" asp-route-pagina="@(Model.Pagina + 1)" asp-route-buscar="@Model.Buscar" asp-route-rol="@Model.Rol">Siguiente</a></div></div>
 </div>

@@ -33,7 +33,7 @@ public class UsuariosController(ApplicationDbContext db, UserManager<IdentityUse
         foreach (var x in entries)
         {
             var userRoles = await users.GetRolesAsync(x.u);
-            rows.Add(new(x.u.Email ?? "", x.p == null ? "Sin datos de persona" : $"{x.p.Nombre} {x.p.ApellidoPaterno} {x.p.ApellidoMaterno}", x.p?.Dni ?? "—", string.Join(", ", userRoles)));
+            rows.Add(new(x.u.Id, x.u.Email ?? "", x.p == null ? "Sin datos de persona" : $"{x.p.Nombre} {x.p.ApellidoPaterno} {x.p.ApellidoMaterno}", x.p?.Dni ?? "—", string.Join(", ", userRoles)));
         }
         return View(new UsuariosListado(rows, pagina, pages, buscar, rol));
     }
@@ -58,4 +58,43 @@ public class UsuariosController(ApplicationDbContext db, UserManager<IdentityUse
         TempData["Mensaje"] = "Usuario creado correctamente.";
         return RedirectToAction(nameof(Index));
     }
+    public async Task<IActionResult> Editar(string id)
+    {
+        var user = await users.FindByIdAsync(id);
+        if (user is null) return NotFound();
+        var persona = await db.Personas.SingleOrDefaultAsync(p => p.UsuarioId == id);
+        var roles = await users.GetRolesAsync(user);
+        ViewData["UsuarioId"] = id;
+        return View(new UsuarioFormulario { Nombre = persona?.Nombre ?? "", ApellidoPaterno = persona?.ApellidoPaterno ?? "", ApellidoMaterno = persona?.ApellidoMaterno ?? "", Dni = persona?.Dni ?? "", FechaNacimiento = persona?.FechaNacimiento, Email = user.Email ?? "", Rol = roles.Contains("ADMIN") ? "ADMIN" : "CLIENTE" });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Editar(string id, UsuarioFormulario model)
+    {
+        var user = await users.FindByIdAsync(id);
+        if (user is null) return NotFound();
+        ViewData["UsuarioId"] = id;
+        ModelState.Remove(nameof(model.Password));
+        if (model.Rol is not ("ADMIN" or "CLIENTE")) ModelState.AddModelError(nameof(model.Rol), "Selecciona un rol válido.");
+        if (model.FechaNacimiento > DateOnly.FromDateTime(DateTime.Today)) ModelState.AddModelError(nameof(model.FechaNacimiento), "La fecha no puede estar en el futuro.");
+        if (await db.Personas.AnyAsync(p => p.Dni == model.Dni && p.UsuarioId != id)) ModelState.AddModelError(nameof(model.Dni), "Este DNI ya está registrado.");
+        if (user.Id == users.GetUserId(User) && model.Rol != "ADMIN") ModelState.AddModelError(nameof(model.Rol), "No puedes quitar tu propio rol de administrador.");
+        if (!ModelState.IsValid) return View(model);
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        user.Email = model.Email.Trim();
+        user.UserName = model.Email.Trim();
+        var result = await users.UpdateAsync(user);
+        if (!result.Succeeded) { foreach (var error in result.Errors) ModelState.AddModelError("", error.Description); return View(model); }
+        var current = await users.GetRolesAsync(user);
+        var remove = current.Where(r => r is "ADMIN" or "CLIENTE").Where(r => r != model.Rol).ToArray();
+        if (remove.Length > 0) { result = await users.RemoveFromRolesAsync(user, remove); if (!result.Succeeded) { foreach (var e in result.Errors) ModelState.AddModelError("", e.Description); return View(model); } }
+        if (!current.Contains(model.Rol)) { result = await users.AddToRoleAsync(user, model.Rol); if (!result.Succeeded) { foreach (var e in result.Errors) ModelState.AddModelError("", e.Description); return View(model); } }
+        var persona = await db.Personas.SingleOrDefaultAsync(p => p.UsuarioId == id);
+        if (persona is null) { persona = new Persona { UsuarioId = id }; db.Personas.Add(persona); }
+        persona.Nombre = model.Nombre.Trim(); persona.ApellidoPaterno = model.ApellidoPaterno.Trim(); persona.ApellidoMaterno = model.ApellidoMaterno.Trim(); persona.Dni = model.Dni; persona.FechaNacimiento = model.FechaNacimiento!.Value;
+        await db.SaveChangesAsync(); await transaction.CommitAsync();
+        TempData["Mensaje"] = "Usuario actualizado correctamente.";
+        return RedirectToAction(nameof(Index));
+    }
+
 }

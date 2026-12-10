@@ -13,5 +13,5 @@ public class UsuarioFormulario
     [Required, DataType(DataType.Password)] public string Password { get; set; } = "";
     [Required] public string Rol { get; set; } = "CLIENTE";
 }
-public record UsuarioFila(string Email, string Nombre, string Dni, string Rol);
+public record UsuarioFila(string Id, string Email, string Nombre, string Dni, string Rol);
 public record UsuariosListado(List<UsuarioFila> Usuarios, int Pagina, int TotalPaginas, string? Buscar, string? Rol);

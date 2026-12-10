@@ -1,0 +1,16 @@
+@model TiendaVasquez.Models.UsuarioFormulario
+@{ ViewData["Title"] = "Editar usuario"; }
+<div class="max-w-3xl"><a asp-action="Index" class="text-sm text-indigo-600">← Volver a usuarios</a><h1 class="mt-4 text-3xl font-semibold">Editar usuario</h1><p class="mt-2 text-slate-500">Actualiza los datos de la persona y su cuenta.</p>
+<form asp-action="Editar" asp-route-id="@ViewData["UsuarioId"]" method="post" class="mt-7 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div asp-validation-summary="All" class="mb-4 text-sm text-red-600"></div>
+    <div class="grid gap-5 sm:grid-cols-2">
+        <label class="form-control"><span class="mb-2 text-sm font-medium">Nombre</span><input asp-for="Nombre" class="input input-bordered w-full" /></label>
+        <label class="form-control"><span class="mb-2 text-sm font-medium">Apellido paterno</span><input asp-for="ApellidoPaterno" class="input input-bordered w-full" /></label>
+        <label class="form-control"><span class="mb-2 text-sm font-medium">Apellido materno</span><input asp-for="ApellidoMaterno" class="input input-bordered w-full" /></label>
+        <label class="form-control"><span class="mb-2 text-sm font-medium">DNI</span><input asp-for="Dni" inputmode="numeric" maxlength="8" class="input input-bordered w-full" /></label>
+        <label class="form-control"><span class="mb-2 text-sm font-medium">Fecha de nacimiento</span><input asp-for="FechaNacimiento" type="date" class="input input-bordered w-full" /></label>
+        <label class="form-control"><span class="mb-2 text-sm font-medium">Correo electrónico</span><input asp-for="Email" type="email" class="input input-bordered w-full" /></label>
+        
+        <label class="form-control"><span class="mb-2 text-sm font-medium">Rol</span><select asp-for="Rol" class="select select-bordered w-full"><option value="CLIENTE">Cliente</option><option value="ADMIN">Administrador</option></select></label>
+    </div><div class="mt-7 flex gap-3"><button class="btn border-0 bg-indigo-600 text-white" type="submit">Guardar cambios</button><a asp-action="Index" class="btn btn-ghost">Cancelar</a></div>
+</form></div>
