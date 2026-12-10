@@ -12,7 +12,8 @@ public class TareasController(
     CrearTarea crear,
     ActualizarTarea actualizar,
     EliminarTarea eliminar,
-    IValidator<TareaFormulario> validator) : Controller
+    IValidator<TareaFormulario> validator
+) : Controller
 {
     public async Task<IActionResult> Index(CancellationToken ct) => View(await listar.Ejecutar(ct));
 
@@ -28,7 +29,8 @@ public class TareasController(
     public async Task<IActionResult> Crear(TareaFormulario formulario, CancellationToken ct)
     {
         await Validar(formulario, ct);
-        if (!ModelState.IsValid) return View(formulario);
+        if (!ModelState.IsValid)
+            return View(formulario);
         await crear.Ejecutar(TareaMapper.AEntidad(formulario), ct);
         return RedirectToAction(nameof(Index));
     }
@@ -36,23 +38,30 @@ public class TareasController(
     public async Task<IActionResult> Editar(Guid id, CancellationToken ct)
     {
         var tarea = await obtener.Ejecutar(id, ct);
-        if (tarea is null) return NotFound();
+        if (tarea is null)
+            return NotFound();
         ViewData["TareaId"] = id;
         return View(TareaMapper.AFormulario(tarea));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Editar(Guid id, TareaFormulario formulario, CancellationToken ct)
+    public async Task<IActionResult> Editar(
+        Guid id,
+        TareaFormulario formulario,
+        CancellationToken ct
+    )
     {
         await Validar(formulario, ct);
         if (!ModelState.IsValid)
         {
-            if (await obtener.Ejecutar(id, ct) is null) return NotFound();
+            if (await obtener.Ejecutar(id, ct) is null)
+                return NotFound();
             ViewData["TareaId"] = id;
             return View(formulario);
         }
         return await actualizar.Ejecutar(TareaMapper.AEntidad(formulario, id), ct)
-            ? RedirectToAction(nameof(Index)) : NotFound();
+            ? RedirectToAction(nameof(Index))
+            : NotFound();
     }
 
     public async Task<IActionResult> Eliminar(Guid id, CancellationToken ct)

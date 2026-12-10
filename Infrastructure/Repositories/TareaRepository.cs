@@ -22,7 +22,8 @@ public class TareaRepository(ApplicationDbContext db) : ITareaRepository, ITarea
     public async Task<bool> ActualizarAsync(Tarea tarea, CancellationToken ct)
     {
         var existente = await db.Tareas.FindAsync([tarea.Id], ct);
-        if (existente is null) return false;
+        if (existente is null)
+            return false;
         existente.Titulo = tarea.Titulo;
         existente.Completada = tarea.Completada;
         await db.SaveChangesAsync(ct);
@@ -32,7 +33,8 @@ public class TareaRepository(ApplicationDbContext db) : ITareaRepository, ITarea
     public async Task<bool> EliminarAsync(Guid id, CancellationToken ct)
     {
         var existente = await db.Tareas.FindAsync([id], ct);
-        if (existente is null) return false;
+        if (existente is null)
+            return false;
         db.Tareas.Remove(existente);
         await db.SaveChangesAsync(ct);
         return true;

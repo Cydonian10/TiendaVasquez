@@ -14,7 +14,7 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                 name: "usuarios_desactivados",
                 columns: table => new
                 {
-                    UsuarioId = table.Column<string>(type: "text", nullable: false)
+                    UsuarioId = table.Column<string>(type: "text", nullable: false),
                 },
                 constraints: table =>
                 {
@@ -24,15 +24,16 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                         column: x => x.UsuarioId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
+                        onDelete: ReferentialAction.Cascade
+                    );
+                }
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "usuarios_desactivados");
+            migrationBuilder.DropTable(name: "usuarios_desactivados");
         }
     }
 }

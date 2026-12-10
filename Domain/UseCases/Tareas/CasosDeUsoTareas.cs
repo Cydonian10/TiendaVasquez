@@ -21,7 +21,8 @@ public class ObtenerTarea(ITareaRepositoryQuery repositorio) : ICasoDeUso
 
 public class ActualizarTarea(ITareaRepository repositorio) : ICasoDeUso
 {
-    public Task<bool> Ejecutar(Tarea tarea, CancellationToken ct) => repositorio.ActualizarAsync(tarea, ct);
+    public Task<bool> Ejecutar(Tarea tarea, CancellationToken ct) =>
+        repositorio.ActualizarAsync(tarea, ct);
 }
 
 public class EliminarTarea(ITareaRepository repositorio) : ICasoDeUso

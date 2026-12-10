@@ -16,20 +16,24 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Titulo = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
-                    Completada = table.Column<bool>(type: "boolean", nullable: false)
+                    Titulo = table.Column<string>(
+                        type: "character varying(150)",
+                        maxLength: 150,
+                        nullable: false
+                    ),
+                    Completada = table.Column<bool>(type: "boolean", nullable: false),
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_tareas", x => x.Id);
-                });
+                }
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "tareas");
+            migrationBuilder.DropTable(name: "tareas");
         }
     }
 }

@@ -1,23 +1,97 @@
 @model TiendaVasquez.Models.UsuarioFormulario
-@{ ViewData["Title"] = "Editar usuario"; }
+@{
+    ViewData["Title"] = "Editar usuario";
+}
+
 <partial name="_IconosUsuarios" />
+
 <div class="mx-auto max-w-4xl">
-    <a asp-action="Index" class="inline-flex items-center gap-2 text-sm font-medium text-indigo-700 hover:text-indigo-900"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-arrow-left" /></svg>Volver a usuarios</a>
-    <div class="mt-6 flex items-start gap-4"><span class="grid size-12 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-edit" /></svg></span><div><h1 class="text-3xl font-semibold tracking-tight">Editar usuario</h1><p class="mt-1 text-slate-500">Actualiza los datos personales y el acceso a la tienda.</p></div></div>
+    <a asp-action="Index" class="inline-flex items-center gap-2 text-sm font-medium text-indigo-700 hover:text-indigo-900">
+        <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-arrow-left" /></svg>Volver a usuarios
+    </a>
+
+    <div class="mt-6 flex items-start gap-4">
+        <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700">
+            <svg class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-edit" /></svg>
+        </span>
+        <div>
+            <h1 class="text-3xl font-semibold tracking-tight">Editar usuario</h1>
+            <p class="mt-1 text-slate-500">Actualiza los datos personales y el acceso a la tienda.</p>
+        </div>
+    </div>
+
     <form asp-action="Editar" asp-route-id="@ViewData["UsuarioId"]" method="post" class="mt-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div asp-validation-summary="ModelOnly" class="px-6 pt-4 text-sm text-red-700 empty:hidden"></div>
-        <section class="p-6 sm:p-8"><div class="mb-6 flex items-start gap-3"><svg class="mt-1 size-5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-user" /></svg><div><h2 class="text-lg font-semibold">Datos personales</h2><p class="text-sm text-slate-500">Información para identificar a la persona.</p></div></div>
+
+        <section class="p-6 sm:p-8">
+            <div class="mb-6 flex items-start gap-3">
+                <svg class="mt-1 size-5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-user" /></svg>
+                <div>
+                    <h2 class="text-lg font-semibold">Datos personales</h2>
+                    <p class="text-sm text-slate-500">Información para identificar a la persona.</p>
+                </div>
+            </div>
+
             <div class="grid gap-5 sm:grid-cols-2">
-                <label class="form-control"><span class="mb-2 text-sm font-medium">Nombre</span><input asp-for="Nombre" class="input input-bordered w-full" autocomplete="given-name" /><span asp-validation-for="Nombre" class="mt-1 text-sm text-red-700"></span></label>
-                <label class="form-control"><span class="mb-2 text-sm font-medium">Apellido paterno</span><input asp-for="ApellidoPaterno" class="input input-bordered w-full" /><span asp-validation-for="ApellidoPaterno" class="mt-1 text-sm text-red-700"></span></label>
-                <label class="form-control"><span class="mb-2 text-sm font-medium">Apellido materno</span><input asp-for="ApellidoMaterno" class="input input-bordered w-full" /><span asp-validation-for="ApellidoMaterno" class="mt-1 text-sm text-red-700"></span></label>
-                <label class="form-control"><span class="mb-2 text-sm font-medium">DNI</span><input asp-for="Dni" inputmode="numeric" maxlength="8" class="input input-bordered w-full" placeholder="8 dígitos" /><span asp-validation-for="Dni" class="mt-1 text-sm text-red-700"></span></label>
-                <label class="form-control"><span class="mb-2 text-sm font-medium">Fecha de nacimiento</span><input asp-for="FechaNacimiento" type="date" class="input input-bordered w-full" /><span asp-validation-for="FechaNacimiento" class="mt-1 text-sm text-red-700"></span></label>
+                <label class="form-control">
+                    <span class="mb-2 text-sm font-medium">Nombre</span>
+                    <input asp-for="Nombre" class="input input-bordered w-full" autocomplete="given-name" />
+                    <span asp-validation-for="Nombre" class="mt-1 text-sm text-red-700"></span>
+                </label>
+                <label class="form-control">
+                    <span class="mb-2 text-sm font-medium">Apellido paterno</span>
+                    <input asp-for="ApellidoPaterno" class="input input-bordered w-full" />
+                    <span asp-validation-for="ApellidoPaterno" class="mt-1 text-sm text-red-700"></span>
+                </label>
+                <label class="form-control">
+                    <span class="mb-2 text-sm font-medium">Apellido materno</span>
+                    <input asp-for="ApellidoMaterno" class="input input-bordered w-full" />
+                    <span asp-validation-for="ApellidoMaterno" class="mt-1 text-sm text-red-700"></span>
+                </label>
+                <label class="form-control">
+                    <span class="mb-2 text-sm font-medium">DNI</span>
+                    <input asp-for="Dni" inputmode="numeric" maxlength="8" class="input input-bordered w-full" placeholder="8 dígitos" />
+                    <span asp-validation-for="Dni" class="mt-1 text-sm text-red-700"></span>
+                </label>
+                <label class="form-control">
+                    <span class="mb-2 text-sm font-medium">Fecha de nacimiento</span>
+                    <input asp-for="FechaNacimiento" type="date" class="input input-bordered w-full" />
+                    <span asp-validation-for="FechaNacimiento" class="mt-1 text-sm text-red-700"></span>
+                </label>
             </div>
         </section>
-        <section class="border-t border-slate-200 p-6 sm:p-8"><div class="mb-6 flex items-start gap-3"><svg class="mt-1 size-5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-shield" /></svg><div><h2 class="text-lg font-semibold">Datos de acceso</h2><p class="text-sm text-slate-500">Actualiza el correo y los permisos de la cuenta.</p></div></div>
-            <div class="grid gap-5 sm:grid-cols-2"><label class="form-control"><span class="mb-2 text-sm font-medium">Correo electrónico</span><input asp-for="Email" type="email" class="input input-bordered w-full" autocomplete="email" /><span asp-validation-for="Email" class="mt-1 text-sm text-red-700"></span></label><label class="form-control"><span class="mb-2 text-sm font-medium">Rol</span><select asp-for="Rol" class="select select-bordered w-full"><option value="CLIENTE">Cliente</option><option value="ADMIN">Administrador</option></select><span asp-validation-for="Rol" class="mt-1 text-sm text-red-700"></span></label></div>
+
+        <section class="border-t border-slate-200 p-6 sm:p-8">
+            <div class="mb-6 flex items-start gap-3">
+                <svg class="mt-1 size-5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-shield" /></svg>
+                <div>
+                    <h2 class="text-lg font-semibold">Datos de acceso</h2>
+                    <p class="text-sm text-slate-500">Actualiza el correo y los permisos de la cuenta.</p>
+                </div>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+                <label class="form-control">
+                    <span class="mb-2 text-sm font-medium">Correo electrónico</span>
+                    <input asp-for="Email" type="email" class="input input-bordered w-full" autocomplete="email" />
+                    <span asp-validation-for="Email" class="mt-1 text-sm text-red-700"></span>
+                </label>
+                <label class="form-control">
+                    <span class="mb-2 text-sm font-medium">Rol</span>
+                    <select asp-for="Rol" class="select select-bordered w-full">
+                        <option value="CLIENTE">Cliente</option>
+                        <option value="ADMIN">Administrador</option>
+                    </select>
+                    <span asp-validation-for="Rol" class="mt-1 text-sm text-red-700"></span>
+                </label>
+            </div>
         </section>
-        <div class="flex flex-wrap items-center gap-3 border-t border-slate-200 bg-slate-50 px-6 py-5 sm:px-8"><button class="btn border-0 bg-indigo-600 text-white hover:bg-indigo-700" type="submit"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-save" /></svg>Guardar cambios</button><a asp-action="Index" class="btn btn-ghost">Cancelar</a></div>
+
+        <div class="flex flex-wrap items-center gap-3 border-t border-slate-200 bg-slate-50 px-6 py-5 sm:px-8">
+            <button class="btn border-0 bg-indigo-600 text-white hover:bg-indigo-700" type="submit">
+                <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-save" /></svg>Guardar cambios
+            </button>
+            <a asp-action="Index" class="btn btn-ghost">Cancelar</a>
+        </div>
     </form>
 </div>
