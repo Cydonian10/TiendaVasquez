@@ -1,6 +1,7 @@
 using FluentValidation;
 using Mapster;
 using Microsoft.AspNetCore.Mvc.Razor;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TiendaVasquez.Domain.Common;
 using TiendaVasquez.Infrastructure.Persistence;
@@ -26,6 +27,17 @@ builder.Services.AddDbContext<ApplicationDbContext>((services, options) =>
     options.UseNpgsql(connectionString);
 });
 
+builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
+{
+    options.User.RequireUniqueEmail = true;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
+})
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options => { options.LoginPath = "/"; options.AccessDeniedPath = "/Home/AccesoDenegado"; });
+
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddScoped<TareaRepository>();
 builder.Services.AddScoped<ITareaRepository>(services => services.GetRequiredService<TareaRepository>());
@@ -45,11 +57,47 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapStaticAssets();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+
+    if (app.Environment.IsDevelopment())
+    {
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+        var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        foreach (var role in new[] { "ADMIN", "CLIENTE" })
+            if (!await roles.RoleExistsAsync(role))
+            {
+                var created = await roles.CreateAsync(new IdentityRole(role));
+                if (!created.Succeeded) throw new InvalidOperationException(string.Join("; ", created.Errors.Select(e => e.Description)));
+            }
+        const string email = "admin@tiendavasquez.local";
+        const string password = "TiendaVasquez2026!";
+
+        if (await users.FindByEmailAsync(email) is null)
+        {
+            var user = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };
+            var result = await users.CreateAsync(user, password);
+            if (!result.Succeeded)
+                throw new InvalidOperationException(string.Join("; ", result.Errors.Select(error => error.Description)));
+        }
+        var admin = await users.FindByEmailAsync(email);
+        if (admin is not null && !await users.IsInRoleAsync(admin, "ADMIN"))
+        {
+            var assigned = await users.AddToRoleAsync(admin, "ADMIN");
+            if (!assigned.Succeeded) throw new InvalidOperationException(string.Join("; ", assigned.Errors.Select(e => e.Description)));
+        }
+    }
+}
 
 app.Run();

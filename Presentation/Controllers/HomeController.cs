@@ -1,13 +1,16 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using TiendaVasquez.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace TiendaVasquez.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    [AllowAnonymous]
+    public IActionResult Index(string? returnUrl = null)
     {
+        ViewData["ReturnUrl"] = returnUrl;
         return View();
     }
 
@@ -15,6 +18,9 @@ public class HomeController : Controller
     {
         return View();
     }
+
+    [AllowAnonymous]
+    public IActionResult AccesoDenegado() => StatusCode(403, "No tienes permiso para acceder a esta página.");
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
