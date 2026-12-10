@@ -1,0 +1,26 @@
+# Archivos generados por .NET
+**/bin/
+**/obj/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Configuración local de editores
+.vs/
+.vscode/
+.idea/
+
+# Variables de entorno y secretos locales
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+# Archivos temporales y registros
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
