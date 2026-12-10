@@ -281,6 +281,16 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.ToTable("tareas", (string)null);
                 });
 
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.UsuarioDesactivado", b =>
+                {
+                    b.Property<string>("UsuarioId")
+                        .HasColumnType("text");
+
+                    b.HasKey("UsuarioId");
+
+                    b.ToTable("usuarios_desactivados", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -337,6 +347,15 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
                         .WithOne()
                         .HasForeignKey("TiendaVasquez.Domain.Entities.Persona", "UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.UsuarioDesactivado", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithOne()
+                        .HasForeignKey("TiendaVasquez.Domain.Entities.UsuarioDesactivado", "UsuarioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

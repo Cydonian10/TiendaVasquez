@@ -6,12 +6,20 @@ namespace TiendaVasquez.Infrastructure.Persistence;
 
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext(options)
 {
+    public DbSet<UsuarioDesactivado> UsuariosDesactivados => Set<UsuarioDesactivado>();
     public DbSet<Persona> Personas => Set<Persona>();
     public DbSet<Tarea> Tareas => Set<Tarea>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<UsuarioDesactivado>(entity =>
+        {
+            entity.ToTable("usuarios_desactivados");
+            entity.HasKey(x => x.UsuarioId);
+            entity.HasOne<Microsoft.AspNetCore.Identity.IdentityUser>().WithOne()
+                .HasForeignKey<UsuarioDesactivado>(x => x.UsuarioId).OnDelete(DeleteBehavior.Cascade);
+        });
         modelBuilder.Entity<Persona>(entity =>
         {
             entity.ToTable("personas");

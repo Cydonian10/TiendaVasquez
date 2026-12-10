@@ -26,7 +26,7 @@
                 @if (User.IsInRole("ADMIN")) { <li><a asp-controller="Usuarios" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Usuarios" ? "bg-indigo-500/30 text-white" : "")">♙ <span>Usuarios y personas</span></a></li> }
                 <li><a asp-controller="Tareas" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Tareas" ? "bg-indigo-500/30 text-white" : "")">☷ <span>Tareas</span></a></li>
             </ul>
-            <div class="mt-auto border-t border-white/10 pt-4"><p class="truncate px-3 text-sm text-slate-300">@User.Identity?.Name</p><form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="btn btn-ghost mt-2 w-full justify-start text-slate-300">Cerrar sesión</button></form></div>
+            <div class="mt-auto border-t border-white/10 pt-4"><p class="truncate px-3 text-sm text-slate-300">@User.Identity?.Name</p><form asp-controller="Account" asp-action="Logout" method="post" data-confirm-title="¿Cerrar sesión?" data-confirm-message="Tendrás que volver a ingresar para acceder a tu cuenta." data-confirm-button="Cerrar sesión"><button type="submit" class="btn btn-ghost mt-2 w-full justify-start text-slate-300">Cerrar sesión</button></form></div>
         </aside>
     </div>
 </div>
@@ -35,6 +35,7 @@
     var tipo = TempData["TipoMensaje"] as string ?? "success";
     <span hidden data-toast-message="@mensaje" data-toast-type="@tipo"></span>
 }
+<partial name="_Confirmacion" />
 <script src="~/js/alert.js" asp-append-version="true" defer></script>
 <script src="~/js/site.js" asp-append-version="true" defer></script>
 @await RenderSectionAsync("Scripts", required: false)

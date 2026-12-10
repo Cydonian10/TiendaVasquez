@@ -5,7 +5,7 @@ namespace TiendaVasquez.Domain.UseCases.Usuarios;
 
 public record DatosUsuario(string Nombre, string ApellidoPaterno, string ApellidoMaterno, DateOnly FechaNacimiento, string Dni, string Email, string Password, string Rol);
 public record UsuarioDetalle(string Id, string Nombre, string ApellidoPaterno, string ApellidoMaterno, DateOnly? FechaNacimiento, string Dni, string Email, string Rol);
-public record UsuarioResumen(string Id, string Email, string Nombre, string Dni, string Rol);
+public record UsuarioResumen(string Id, string Email, string Nombre, string Dni, string Rol, bool Activo);
 public record ResultadoListadoUsuarios(List<UsuarioResumen> Usuarios, int Pagina, int TotalPaginas, string? Buscar, string? Rol);
 public record ErrorUsuario(string Campo, string Mensaje);
 public record ResultadoUsuario(bool Encontrado, IReadOnlyList<ErrorUsuario> Errores)
@@ -49,5 +49,15 @@ internal static class ValidacionUsuario
         if (datos.FechaNacimiento > DateOnly.FromDateTime(DateTime.Today)) errores.Add(new("FechaNacimiento", "La fecha no puede estar en el futuro."));
         if (await repositorio.ExisteDniAsync(datos.Dni, id, ct)) errores.Add(new("Dni", "Este DNI ya está registrado."));
         return errores;
+    }
+}
+
+public class CambiarEstadoUsuario(IUsuarioRepository repositorio) : ICasoDeUso
+{
+    public Task<ResultadoUsuario> Ejecutar(string id, string? usuarioActual, bool activo, CancellationToken ct)
+    {
+        if (!activo && id == usuarioActual)
+            return Task.FromResult(new ResultadoUsuario(true, [new("", "No puedes desactivar tu propia cuenta.")]));
+        return repositorio.CambiarEstadoAsync(id, activo, ct);
     }
 }

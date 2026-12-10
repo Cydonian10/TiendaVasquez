@@ -1,7 +1,9 @@
+using System.Security.Claims;
 using FluentValidation;
 using Mapster;
 using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 using TiendaVasquez.Domain.Common;
 using TiendaVasquez.Infrastructure.Persistence;
@@ -36,7 +38,21 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
-builder.Services.ConfigureApplicationCookie(options => { options.LoginPath = "/"; options.AccessDeniedPath = "/Home/AccesoDenegado"; });
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/";
+    options.AccessDeniedPath = "/Home/AccesoDenegado";
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        await SecurityStampValidator.ValidatePrincipalAsync(context);
+        var id = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (id is not null && !await context.HttpContext.RequestServices.GetRequiredService<IUsuarioRepository>().EstaActivoAsync(id, context.HttpContext.RequestAborted))
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+        }
+    };
+});
 
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
