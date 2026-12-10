@@ -1,0 +1,22 @@
+@model TiendaVasquez.Presentation.Models.TareaFormulario
+
+<div class="space-y-5">
+    <div>
+        <label asp-for="Titulo" class="mb-2 block font-semibold">Título</label>
+        <input asp-for="Titulo" maxlength="150" required
+               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+        <span asp-validation-for="Titulo" class="mt-1 block text-sm text-red-700"></span>
+    </div>
+
+    <label class="flex items-center gap-2">
+        <input asp-for="Completada" class="size-4" />
+        Completada
+    </label>
+
+    <div class="flex gap-4">
+        <button type="submit" class="rounded-lg bg-sky-700 px-4 py-2 font-semibold text-white hover:bg-sky-800">
+            Guardar
+        </button>
+        <a asp-action="Index" class="px-4 py-2 text-slate-700">Cancelar</a>
+    </div>
+</div>

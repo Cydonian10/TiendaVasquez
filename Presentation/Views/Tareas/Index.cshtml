@@ -1,0 +1,47 @@
+@model IReadOnlyList<TiendaVasquez.Domain.Entities.Tarea>
+@{
+    ViewData["Title"] = "Tareas";
+}
+
+<div class="mx-auto max-w-3xl">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-semibold">Tareas</h1>
+            <p class="mt-2 text-slate-600">Organiza tus pendientes.</p>
+        </div>
+
+        <a asp-action="Crear"
+           class="rounded-lg bg-sky-700 px-4 py-2 font-semibold text-white hover:bg-sky-800">
+            Nueva tarea
+        </a>
+    </div>
+    @if (Model.Count == 0)
+    {
+            <p class="mt-8 rounded-xl bg-white p-6 text-slate-600">
+                Todavía no hay tareas. Crea la primera para empezar.
+            </p>
+    }
+    else
+    {
+        <ul class="mt-8 space-y-3">
+        @foreach (var tarea in Model)
+        {
+            <li class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4">
+                <div>
+                    <a asp-action="Detalles" asp-route-id="@tarea.Id" class="font-semibold hover:text-sky-700">
+                        @tarea.Titulo
+                    </a>
+                    <p class="text-sm text-slate-600">
+                        @(tarea.Completada ? "Completada" : "Pendiente")
+                    </p>
+                </div>
+
+                <div class="flex gap-4 text-sm font-semibold">
+                    <a asp-action="Editar" asp-route-id="@tarea.Id" class="text-sky-700">Editar</a>
+                    <a asp-action="Eliminar" asp-route-id="@tarea.Id" class="text-red-700">Eliminar</a>
+                </div>
+            </li>
+        }
+        </ul>
+    }
+</div>

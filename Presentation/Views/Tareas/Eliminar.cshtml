@@ -1,0 +1,16 @@
+@model TiendaVasquez.Domain.Entities.Tarea
+@{
+    ViewData["Title"] = "Eliminar tarea";
+}
+
+<div class="mx-auto max-w-xl">
+    <h1 class="text-3xl font-semibold">Eliminar tarea</h1>
+    <p class="mt-4">¿Quieres eliminar «@Model.Titulo»?</p>
+
+    <form asp-action="Eliminar" asp-route-id="@Model.Id" method="post" class="mt-6 flex gap-4">
+        <button type="submit" class="rounded-lg bg-red-700 px-4 py-2 font-semibold text-white hover:bg-red-800">
+            Eliminar
+        </button>
+        <a asp-action="Index" class="px-4 py-2">Cancelar</a>
+    </form>
+</div>

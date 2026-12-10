@@ -1,0 +1,10 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+<h1 class="text-3xl font-semibold">Ocurrió un error</h1>
+<p class="mt-4 text-slate-600">No fue posible procesar tu solicitud.</p>
+@if (Model.ShowRequestId)
+{
+    <p class="mt-2 text-sm text-slate-600">Identificador: <code>@Model.RequestId</code></p>
+}

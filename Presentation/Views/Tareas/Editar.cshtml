@@ -1,0 +1,12 @@
+@model TiendaVasquez.Presentation.Models.TareaFormulario
+@{
+    ViewData["Title"] = "Editar tarea";
+}
+
+<div class="mx-auto max-w-xl">
+    <h1 class="mb-6 text-3xl font-semibold">Editar tarea</h1>
+
+    <form asp-action="Editar" asp-route-id="@ViewData["TareaId"]" method="post">
+        <partial name="_Formulario" model="Model" />
+    </form>
+</div>

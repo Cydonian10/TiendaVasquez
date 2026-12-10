@@ -1,6 +1,8 @@
 # Archivos generados por .NET
 **/bin/
 **/obj/
+node_modules/
+wwwroot/css/tailwind.css
 TestResults/
 *.user
 *.suo

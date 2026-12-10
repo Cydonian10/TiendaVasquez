@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@source "../Presentation/Views/**/*.cshtml";
+@source "../Presentation/**/*.cs";
+
+@theme {
+  --font-sans: "Fredoka", sans-serif;
+}
