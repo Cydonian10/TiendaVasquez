@@ -1,3 +1,5 @@
+using TiendaVasquez.Domain.Entities;
+
 namespace TiendaVasquez.Domain.Repository;
 
 public record UnidadProductoEntrada(Guid UnidadMedidaId, decimal FactorConversion, bool EsPrincipal);
@@ -10,4 +12,6 @@ public record ProductoEntrada(Guid? Id, string Nombre, string? Descripcion, stri
 public interface IProductoRepository
 {
     Task<Guid> GuardarAsync(ProductoEntrada entrada, CancellationToken cancellationToken = default);
+    Task<(IReadOnlyList<Producto> Productos, int Total)> ListarAsync(
+        string? buscar, int pagina, int tamanoPagina, CancellationToken cancellationToken = default);
 }

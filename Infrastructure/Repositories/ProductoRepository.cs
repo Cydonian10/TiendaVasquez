@@ -9,10 +9,35 @@ using TiendaVasquez.Infrastructure.Persistence;
 
 namespace TiendaVasquez.Infrastructure.Repositories;
 
-/// <summary>Único mecanismo de escritura del agregado de productos y sus atributos.</summary>
+/// <summary>Acceso al agregado de productos y sus atributos.</summary>
 public class ProductoRepository(DbContextOptions<ApplicationDbContext> options) : IProductoRepository
 {
     private const string Alfabeto = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+    public async Task<(IReadOnlyList<Producto> Productos, int Total)> ListarAsync(
+        string? buscar, int pagina, int tamanoPagina, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(pagina, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(tamanoPagina, 1);
+
+        await using var db = new ApplicationDbContext(options);
+        var consulta = db.Productos.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(buscar))
+            consulta = consulta.Where(x => x.Nombre.ToLower().Contains(buscar.Trim().ToLower()));
+
+        var total = await consulta.CountAsync(cancellationToken);
+        var productos = await consulta.OrderBy(x => x.Nombre).ThenBy(x => x.Id)
+            .Skip(checked((pagina - 1) * tamanoPagina)).Take(tamanoPagina)
+            .Include(x => x.Marca)
+            .Include(x => x.Categorias).ThenInclude(x => x.Categoria)
+            .Include(x => x.UnidadesMedida).ThenInclude(x => x.UnidadMedida)
+            .Include(x => x.Variantes).ThenInclude(x => x.Atributos).ThenInclude(x => x.Atributo)
+            .Include(x => x.Variantes).ThenInclude(x => x.Atributos).ThenInclude(x => x.ValorAtributo)
+            .AsSplitQuery()
+            .ToListAsync(cancellationToken);
+
+        return (productos, total);
+    }
 
     public async Task<Guid> GuardarAsync(ProductoEntrada entrada, CancellationToken cancellationToken = default)
     {
