@@ -1,6 +1,6 @@
 # SPEC 01 — Modelo de productos y variantes
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Dependencias:** Ninguna
 > **Fecha:** 2026-12-10
 > **Objetivo:** Definir y persistir productos con variantes, categorías, atributos y unidades de medida en PostgreSQL.
@@ -57,18 +57,18 @@ La base de datos restringe factores inválidos, precio o stock negativos y más 
 
 ## Criterios de aceptación
 
-- [ ] Las migraciones se aplican a PostgreSQL y el proyecto compila.
-- [ ] Un producto puede tener varias categorías y una marca obligatoria, descripción e imagen opcionales.
-- [ ] Un producto sencillo puede tener una variante sin atributos con precio y stock.
-- [ ] Un producto con variantes puede tener talla y color, y cada variante admite como máximo un valor por atributo.
-- [ ] Se rechaza asociar a un atributo un valor que pertenece a otro.
-- [ ] Se rechazan dos variantes del mismo producto con la misma combinación, incluso si los atributos se proporcionan en orden distinto o ambos conjuntos están vacíos.
-- [ ] La escritura rechaza un producto sin unidad principal o con más de una; la principal tiene factor `1` y los demás factores son positivos.
-- [ ] Una caja con factor `12` representa 12 unidades principales; precio y stock se guardan por variante en la unidad principal.
-- [ ] Se rechazan precio, stock o factores inválidos y se admiten las precisiones acordadas.
-- [ ] El SKU tiene el formato acordado, es único, sobrevive a cambios de nombre y atributos y se reintenta ante una colisión.
-- [ ] No se puede eliminar una marca, categoría, unidad o atributo mientras esté en uso.
-- [ ] En desarrollo, el ejemplo de pantalón se crea sin duplicarse al ejecutar dos veces el seeder; fuera de desarrollo no se insertan esos datos de ejemplo.
+- [x] Las migraciones se aplican a PostgreSQL y el proyecto compila.
+- [x] Un producto puede tener varias categorías y una marca obligatoria, descripción e imagen opcionales.
+- [x] Un producto sencillo puede tener una variante sin atributos con precio y stock.
+- [x] Un producto con variantes puede tener talla y color, y cada variante admite como máximo un valor por atributo.
+- [x] Se rechaza asociar a un atributo un valor que pertenece a otro.
+- [x] Se rechazan dos variantes del mismo producto con la misma combinación, incluso si los atributos se proporcionan en orden distinto o ambos conjuntos están vacíos.
+- [x] La escritura rechaza un producto sin unidad principal o con más de una; la principal tiene factor `1` y los demás factores son positivos.
+- [x] Una caja con factor `12` representa 12 unidades principales; precio y stock se guardan por variante en la unidad principal.
+- [x] Se rechazan precio, stock o factores inválidos y se admiten las precisiones acordadas.
+- [x] El SKU tiene el formato acordado, es único, sobrevive a cambios de nombre y atributos y se reintenta ante una colisión.
+- [x] No se puede eliminar una marca, categoría, unidad o atributo mientras esté en uso.
+- [x] En desarrollo, el ejemplo de pantalón se crea sin duplicarse al ejecutar dos veces el seeder; fuera de desarrollo no se insertan esos datos de ejemplo.
 
 ## Decisiones tomadas y descartadas
 

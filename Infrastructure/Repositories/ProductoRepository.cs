@@ -4,18 +4,13 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using TiendaVasquez.Domain.Entities;
+using TiendaVasquez.Domain.Repository;
+using TiendaVasquez.Infrastructure.Persistence;
 
-namespace TiendaVasquez.Infrastructure.Persistence;
-
-public record UnidadProductoEntrada(Guid UnidadMedidaId, decimal FactorConversion, bool EsPrincipal);
-public record AtributoVarianteEntrada(Guid AtributoId, Guid ValorAtributoId);
-public record VarianteEntrada(Guid? Id, decimal Precio, decimal Stock, string? ImagenUrl, IReadOnlyCollection<AtributoVarianteEntrada> Atributos);
-public record ProductoEntrada(Guid? Id, string Nombre, string? Descripcion, string? ImagenUrl, Guid MarcaId,
-    IReadOnlyCollection<Guid> Categorias, IReadOnlyCollection<UnidadProductoEntrada> Unidades,
-    IReadOnlyCollection<VarianteEntrada> Variantes);
+namespace TiendaVasquez.Infrastructure.Repositories;
 
 /// <summary>Único mecanismo de escritura del agregado de productos y sus atributos.</summary>
-public class EscrituraCatalogo(DbContextOptions<ApplicationDbContext> options)
+public class ProductoRepository(DbContextOptions<ApplicationDbContext> options) : IProductoRepository
 {
     private const string Alfabeto = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 

@@ -75,7 +75,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
-builder.Services.AddScoped<EscrituraCatalogo>();
+builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
 builder.Services.AddScoped<TareaRepository>();
 builder.Services.AddScoped<ITareaRepository>(services =>
     services.GetRequiredService<TareaRepository>()
@@ -112,7 +112,8 @@ if (
     await using var scope = app.Services.CreateAsyncScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     await db.Database.MigrateAsync();
-
+    if (app.Environment.IsDevelopment())
+        await CatalogoSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<IProductoRepository>());
 }
 
 app.Run();
