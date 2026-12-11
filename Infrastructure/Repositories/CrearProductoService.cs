@@ -9,7 +9,7 @@ namespace TiendaVasquez.Infrastructure.Repositories;
 
 public class CrearProductoService(DbContextOptions<ApplicationDbContext> options)
 {
-    public async Task CrearAsync(ProductoCrearModel m, CancellationToken ct)
+    public async Task CrearAsync(ProductoCrearModel m, CancellationToken ct, Guid? productoId = null)
     {
         if (string.IsNullOrWhiteSpace(m.Nombre) || m.Nombre.Length > 150)
             throw new CampoProductoException("nombre", "Ingresa un nombre válido de hasta 150 caracteres.");
@@ -63,16 +63,20 @@ public class CrearProductoService(DbContextOptions<ApplicationDbContext> options
                 for (var i = 0; i < m.Unidades.Count; i++)
                     if (!existentes.Contains(m.Unidades[i].Id))
                         throw new CampoProductoException($"unidades.{i}.id", "La unidad seleccionada ya no existe.");
+                var productoExistente = productoId.HasValue ? await db.Productos.AsNoTracking().Include(x => x.Categorias).Include(x => x.Variantes).SingleOrDefaultAsync(x => x.Id == productoId, ct) : null;
+                if (productoId.HasValue && productoExistente is null) throw new KeyNotFoundException();
                 var marcaNombre = m.Marca.Trim();
                 var marca = await db.Marcas.FirstOrDefaultAsync(x => x.Nombre.ToLower() == marcaNombre.ToLower(), ct);
                 if (marca is null) { marca = new Marca { Nombre = marcaNombre }; db.Marcas.Add(marca); }
-                var categorias = new List<Guid>();
+                var categorias = productoExistente?.Categorias.Select(x => x.CategoriaId).ToList() ?? new List<Guid>();
+                var categoriaAnterior = productoExistente is null ? null : await db.Categorias.Where(x => categorias.Contains(x.Id)).OrderBy(x => x.Nombre).Select(x => (Guid?)x.Id).FirstOrDefaultAsync(ct);
+                if (categoriaAnterior.HasValue) categorias.Remove(categoriaAnterior.Value);
                 if (!string.IsNullOrWhiteSpace(m.Categoria))
                 {
                     var nombre = m.Categoria.Trim();
                     var categoria = await db.Categorias.FirstOrDefaultAsync(x => x.Nombre.ToLower() == nombre.ToLower(), ct);
                     if (categoria is null) { categoria = new Categoria { Nombre = nombre }; db.Categorias.Add(categoria); }
-                    categorias.Add(categoria.Id);
+                    if (!categorias.Contains(categoria.Id)) categorias.Add(categoria.Id);
                 }
                 var atributos = await db.Atributos.ToListAsync(ct);
                 var valores = await db.ValoresAtributo.ToListAsync(ct);
@@ -89,11 +93,11 @@ public class CrearProductoService(DbContextOptions<ApplicationDbContext> options
                         if (valorEntidad is null) { valorEntidad = new ValorAtributo { AtributoId = atributo.Id, Valor = valor }; valores.Add(valorEntidad); db.ValoresAtributo.Add(valorEntidad); }
                         pares.Add(new(atributo.Id, valorEntidad.Id));
                     }
-                    variantes.Add(new(null, v.Precio, v.Stock, null, pares));
+                    variantes.Add(new(v.Id, v.Precio, v.Stock, productoExistente?.Variantes.FirstOrDefault(x => x.Id == v.Id)?.ImagenUrl, pares));
                 }
                 await db.SaveChangesAsync(ct);
                 var unidades = m.Unidades.Select(x => new UnidadProductoEntrada(x.Id, x.Factor, false)).Prepend(new(m.UnidadPrincipal, 1, true)).ToArray();
-                var entrada = new ProductoEntrada(null, m.Nombre.Trim(), m.Descripcion?.Trim(), null, marca.Id, categorias, unidades, variantes);
+                var entrada = new ProductoEntrada(productoId, m.Nombre.Trim(), m.Descripcion?.Trim(), productoExistente?.ImagenUrl, marca.Id, categorias, unidades, variantes);
                 ProductoRepository.Validar(entrada);
                 await ProductoRepository.GuardarInternoAsync(db, entrada, ct);
                 await tx.CommitAsync(ct);

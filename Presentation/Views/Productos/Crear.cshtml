@@ -1,12 +1,13 @@
 @using System.Text.Json
 @{
-    ViewData["Title"] = "Nuevo producto";
+    var editando = ViewBag.EditarId != null;
+    ViewData["Title"] = editando ? "Editar producto" : "Nuevo producto";
 }
 <div class="mx-auto max-w-4xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-    <h1 class="text-2xl font-semibold">Nuevo producto</h1>
+    <h1 class="text-2xl font-semibold">@ViewData["Title"]</h1>
     <p class="mt-1 text-slate-500">Define los datos del producto y cómo se mide.</p>
     <div asp-validation-summary="All" class="mt-4 text-red-700" role="alert"></div>
-    <form asp-action="Crear" method="post" id="producto-form" novalidate class="mt-6 space-y-6">
+    <form asp-action="@(editando ? "Editar" : "Crear")" asp-route-id="@ViewBag.EditarId" method="post" id="producto-form" novalidate class="mt-6 space-y-6">
         <input type="hidden" name="datos" id="datos" value="@ViewBag.Datos" />
         <nav class="flex gap-1 border-b border-slate-200" role="tablist" aria-label="Secciones del producto">
             <button type="button" id="tab-datos" role="tab" aria-selected="true" aria-controls="panel-datos" class="tab-producto px-4 py-3 font-semibold border-b-2 border-indigo-600 text-indigo-700">Datos del producto</button>
@@ -24,8 +25,8 @@
                 </select>
                 <p id="principal-error" class="validator-hint hidden"></p>
             </fieldset>
-            <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="precio">Precio inicial por unidad (S/)</label></legend><input id="precio" type="number" min="0" step="0.01" class="input validator w-full" placeholder="0.00" /><p id="precio-error" class="validator-hint hidden"></p></fieldset>
-            <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="stock">Stock inicial</label></legend><input id="stock" type="number" min="0" step="0.0001" class="input validator w-full" placeholder="0" /><p id="stock-error" class="validator-hint hidden"></p></fieldset>
+            <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="precio">Precio por unidad (S/)</label></legend><input id="precio" type="number" min="0" step="0.01" class="input validator w-full" placeholder="0.00" /><p id="precio-error" class="validator-hint hidden"></p></fieldset>
+            <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="stock">Stock</label></legend><input id="stock" type="number" min="0" step="0.0001" class="input validator w-full" placeholder="0" /><p id="stock-error" class="validator-hint hidden"></p></fieldset>
             <p class="text-sm text-slate-500 sm:col-span-2">Si dejas el precio o stock vacío, se guardará como 0. Se genera un SKU automáticamente por variante.</p>
             <fieldset class="fieldset min-w-0 sm:col-span-2"><legend class="fieldset-legend"><label for="descripcion">Descripción</label></legend><textarea id="descripcion" class="textarea w-full" placeholder="Detalles para la tienda"></textarea><span class="label">Opcional</span></fieldset>
         </div>

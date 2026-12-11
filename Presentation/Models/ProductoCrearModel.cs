@@ -13,6 +13,7 @@ public class ProductoCrearModel
 public class UnidadCrearModel { public Guid Id { get; set; } public decimal Factor { get; set; } }
 public class VarianteCrearModel
 {
+    public Guid? Id { get; set; }
     public decimal Precio { get; set; }
     public decimal Stock { get; set; }
     public List<AtributoCrearModel> Atributos { get; set; } = [];
