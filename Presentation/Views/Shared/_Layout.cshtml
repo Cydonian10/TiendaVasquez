@@ -37,6 +37,12 @@
                         <li>
                             <a asp-controller="Usuarios" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Usuarios" ? "bg-indigo-500/30 text-white" : "")">♙ <span>Usuarios y personas</span></a>
                         </li>
+                        <li>
+                            <a asp-controller="Productos" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Productos" ? "bg-indigo-500/30 text-white" : "")">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z"/><path d="m3.3 7.7 8.7 4.4 8.7-4.4M12 22V12"/></svg>
+                                <span>Productos</span>
+                            </a>
+                        </li>
                     }
                     <li>
                         <a asp-controller="Tareas" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Tareas" ? "bg-indigo-500/30 text-white" : "")">☷ <span>Tareas</span></a>
