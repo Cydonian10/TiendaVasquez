@@ -20,7 +20,7 @@
         </div>
     </div>
 
-    <form method="post" class="mt-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <form id="usuario-form" method="post" class="mt-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div asp-validation-summary="ModelOnly" class="px-6 pt-4 text-sm text-red-700 empty:hidden"></div>
 
         <section class="p-6 sm:p-8">
@@ -33,20 +33,20 @@
             </div>
 
             <div class="grid gap-5 sm:grid-cols-2">
-                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend">Nombre</legend><input asp-for="Nombre" class="input w-full" autocomplete="given-name" />
-                    <span asp-validation-for="Nombre" class="mt-1 text-sm text-red-700"></span>
+                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label asp-for="Nombre">Nombre</label></legend><input asp-for="Nombre" aria-invalid="@(ViewData.ModelState["Nombre"]?.Errors.Count > 0 ? "true" : null)" aria-describedby="Nombre-error" class="input validator w-full" autocomplete="given-name" />
+                    <span asp-validation-for="Nombre" id="Nombre-error" class="validator-hint"></span>
                 </fieldset>
-                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend">Apellido paterno</legend><input asp-for="ApellidoPaterno" class="input w-full" />
-                    <span asp-validation-for="ApellidoPaterno" class="mt-1 text-sm text-red-700"></span>
+                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label asp-for="ApellidoPaterno">Apellido paterno</label></legend><input asp-for="ApellidoPaterno" aria-invalid="@(ViewData.ModelState["ApellidoPaterno"]?.Errors.Count > 0 ? "true" : null)" aria-describedby="ApellidoPaterno-error" class="input validator w-full" />
+                    <span asp-validation-for="ApellidoPaterno" id="ApellidoPaterno-error" class="validator-hint"></span>
                 </fieldset>
-                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend">Apellido materno</legend><input asp-for="ApellidoMaterno" class="input w-full" />
-                    <span asp-validation-for="ApellidoMaterno" class="mt-1 text-sm text-red-700"></span>
+                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label asp-for="ApellidoMaterno">Apellido materno</label></legend><input asp-for="ApellidoMaterno" aria-invalid="@(ViewData.ModelState["ApellidoMaterno"]?.Errors.Count > 0 ? "true" : null)" aria-describedby="ApellidoMaterno-error" class="input validator w-full" />
+                    <span asp-validation-for="ApellidoMaterno" id="ApellidoMaterno-error" class="validator-hint"></span>
                 </fieldset>
-                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend">DNI</legend><input asp-for="Dni" inputmode="numeric" maxlength="8" class="input w-full" placeholder="8 dígitos" />
-                    <span asp-validation-for="Dni" class="mt-1 text-sm text-red-700"></span>
+                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label asp-for="Dni">DNI</label></legend><input asp-for="Dni" aria-invalid="@(ViewData.ModelState["Dni"]?.Errors.Count > 0 ? "true" : null)" aria-describedby="Dni-error" inputmode="numeric" maxlength="8" class="input validator w-full" placeholder="8 dígitos" />
+                    <span asp-validation-for="Dni" id="Dni-error" class="validator-hint"></span>
                 </fieldset>
-                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend">Fecha de nacimiento</legend><input asp-for="FechaNacimiento" type="date" class="input w-full" />
-                    <span asp-validation-for="FechaNacimiento" class="mt-1 text-sm text-red-700"></span>
+                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label asp-for="FechaNacimiento">Fecha de nacimiento</label></legend><input asp-for="FechaNacimiento" aria-invalid="@(ViewData.ModelState["FechaNacimiento"]?.Errors.Count > 0 ? "true" : null)" aria-describedby="FechaNacimiento-error" type="date" class="input validator w-full" />
+                    <span asp-validation-for="FechaNacimiento" id="FechaNacimiento-error" class="validator-hint"></span>
                 </fieldset>
             </div>
         </section>
@@ -61,17 +61,17 @@
             </div>
 
             <div class="grid gap-5 sm:grid-cols-2">
-                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend">Correo electrónico</legend><input asp-for="Email" type="email" class="input w-full" autocomplete="email" />
-                    <span asp-validation-for="Email" class="mt-1 text-sm text-red-700"></span>
+                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label asp-for="Email">Correo electrónico</label></legend><input asp-for="Email" aria-invalid="@(ViewData.ModelState["Email"]?.Errors.Count > 0 ? "true" : null)" aria-describedby="Email-error" type="email" class="input validator w-full" autocomplete="email" />
+                    <span asp-validation-for="Email" id="Email-error" class="validator-hint"></span>
                 </fieldset>
-                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend">Contraseña</legend><input asp-for="Password" type="password" class="input w-full" autocomplete="new-password" />
-                    <span asp-validation-for="Password" class="mt-1 text-sm text-red-700"></span>
+                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label asp-for="Password">Contraseña</label></legend><input asp-for="Password" aria-invalid="@(ViewData.ModelState["Password"]?.Errors.Count > 0 ? "true" : null)" aria-describedby="Password-error" type="password" class="input validator w-full" autocomplete="new-password" />
+                    <span asp-validation-for="Password" id="Password-error" class="validator-hint"></span>
                 </fieldset>
-                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend">Rol</legend><select asp-for="Rol" class="select w-full">
+                <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label asp-for="Rol">Rol</label></legend><select asp-for="Rol" aria-invalid="@(ViewData.ModelState["Rol"]?.Errors.Count > 0 ? "true" : null)" aria-describedby="Rol-error" class="select validator w-full">
                         <option value="CLIENTE">Cliente</option>
                         <option value="ADMIN">Administrador</option>
                     </select>
-                    <span asp-validation-for="Rol" class="mt-1 text-sm text-red-700"></span>
+                    <span asp-validation-for="Rol" id="Rol-error" class="validator-hint"></span>
                 </fieldset>
             </div>
         </section>
@@ -84,3 +84,8 @@
         </div>
     </form>
 </div>
+
+@section Scripts {
+    <script src="~/js/validacion-formulario.js" asp-append-version="true"></script>
+    <script src="~/js/usuario-formulario.js" asp-append-version="true"></script>
+}

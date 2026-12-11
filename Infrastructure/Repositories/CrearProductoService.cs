@@ -11,14 +11,45 @@ public class CrearProductoService(DbContextOptions<ApplicationDbContext> options
 {
     public async Task CrearAsync(ProductoCrearModel m, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(m.Nombre) || string.IsNullOrWhiteSpace(m.Marca) || m.Nombre.Length > 150 || m.Marca.Length > 150 || (m.Categoria?.Length ?? 0) > 150)
-            throw new ArgumentException("Ingresa un nombre y una marca válidos (máximo 150 caracteres).");
-        if (m.Unidades is null || m.Variantes is null || m.Variantes.Count is < 1 or > 200 || m.Unidades.Count > 100 || m.Variantes.Any(v => v.Atributos is null || v.Atributos.Count > 20 || v.Precio < 0 || v.Stock < 0 || decimal.Round(v.Precio, 2) != v.Precio || decimal.Round(v.Stock, 4) != v.Stock))
-            throw new ArgumentException("Revisa las variantes, los precios y el stock.");
-        if (m.Variantes.SelectMany(v => v.Atributos).Any(a => string.IsNullOrWhiteSpace(a.Nombre) || string.IsNullOrWhiteSpace(a.Valor) || a.Nombre.Length > 150 || a.Valor.Length > 150))
-            throw new ArgumentException("Los atributos y sus valores son obligatorios y deben tener como máximo 150 caracteres.");
-        if (m.UnidadPrincipal == Guid.Empty || m.Unidades.Any(u => u.Id == Guid.Empty || u.Factor <= 0 || decimal.Round(u.Factor, 4) != u.Factor) || m.Unidades.Select(u => u.Id).Append(m.UnidadPrincipal).Distinct().Count() != m.Unidades.Count + 1)
-            throw new ArgumentException("Selecciona una unidad principal y unidades secundarias diferentes con factores positivos.");
+        if (string.IsNullOrWhiteSpace(m.Nombre) || m.Nombre.Length > 150)
+            throw new CampoProductoException("nombre", "Ingresa un nombre válido de hasta 150 caracteres.");
+        if (!m.Nombre.Normalize(System.Text.NormalizationForm.FormD).Any(char.IsAsciiLetterOrDigit))
+            throw new CampoProductoException("nombre", "El nombre debe contener letras o números para generar el SKU.");
+        if (string.IsNullOrWhiteSpace(m.Marca) || m.Marca.Length > 150)
+            throw new CampoProductoException("marca", "Ingresa una marca válida de hasta 150 caracteres.");
+        if ((m.Categoria?.Length ?? 0) > 150)
+            throw new CampoProductoException("categoria", "La categoría debe tener como máximo 150 caracteres.");
+        if (m.Unidades is null || m.Variantes is null || m.Variantes.Count is < 1 or > 200 || m.Unidades.Count > 100)
+            throw new ArgumentException("Revisa las unidades y las variantes ingresadas.");
+        if (m.UnidadPrincipal == Guid.Empty)
+            throw new CampoProductoException("principal", "Selecciona una unidad principal.");
+        var unidadesVistas = new HashSet<Guid> { m.UnidadPrincipal };
+        for (var i = 0; i < m.Unidades.Count; i++)
+        {
+            var unidad = m.Unidades[i];
+            if (unidad.Id == Guid.Empty || !unidadesVistas.Add(unidad.Id))
+                throw new CampoProductoException($"unidades.{i}.id", "Selecciona una unidad diferente para cada fila.");
+            if (unidad.Factor <= 0 || decimal.Round(unidad.Factor, 4) != unidad.Factor)
+                throw new CampoProductoException($"unidades.{i}.factor", "Ingresa un factor mayor que cero con hasta 4 decimales.");
+        }
+        for (var i = 0; i < m.Variantes.Count; i++)
+        {
+            var variante = m.Variantes[i];
+            if (variante.Precio < 0 || decimal.Round(variante.Precio, 2) != variante.Precio)
+                throw new CampoProductoException($"variantes.{i}.precio", "Ingresa un precio no negativo con hasta 2 decimales.");
+            if (variante.Stock < 0 || decimal.Round(variante.Stock, 4) != variante.Stock)
+                throw new CampoProductoException($"variantes.{i}.stock", "Ingresa un stock no negativo con hasta 4 decimales.");
+            if (variante.Atributos is null || variante.Atributos.Count > 20)
+                throw new ArgumentException("Revisa los atributos de las variantes.");
+            for (var j = 0; j < variante.Atributos.Count; j++)
+            {
+                var atributo = variante.Atributos[j];
+                if (string.IsNullOrWhiteSpace(atributo.Nombre) || atributo.Nombre.Length > 150)
+                    throw new CampoProductoException($"atributos.{j}.nombre", "Ingresa un atributo de hasta 150 caracteres.");
+                if (string.IsNullOrWhiteSpace(atributo.Valor) || atributo.Valor.Length > 150)
+                    throw new CampoProductoException($"atributos.{j}.valores", "Cada valor es obligatorio y debe tener como máximo 150 caracteres.");
+            }
+        }
         for (var intento = 0; ; intento++)
         {
             await using var db = new ApplicationDbContext(options);
@@ -26,8 +57,12 @@ public class CrearProductoService(DbContextOptions<ApplicationDbContext> options
             try
             {
                 var idsUnidades = m.Unidades.Select(u => u.Id).Append(m.UnidadPrincipal).ToArray();
-                if (await db.UnidadesMedida.CountAsync(x => idsUnidades.Contains(x.Id), ct) != idsUnidades.Length)
-                    throw new ArgumentException("Una unidad seleccionada ya no existe.");
+                var existentes = await db.UnidadesMedida.Where(x => idsUnidades.Contains(x.Id)).Select(x => x.Id).ToListAsync(ct);
+                if (!existentes.Contains(m.UnidadPrincipal))
+                    throw new CampoProductoException("principal", "La unidad seleccionada ya no existe.");
+                for (var i = 0; i < m.Unidades.Count; i++)
+                    if (!existentes.Contains(m.Unidades[i].Id))
+                        throw new CampoProductoException($"unidades.{i}.id", "La unidad seleccionada ya no existe.");
                 var marcaNombre = m.Marca.Trim();
                 var marca = await db.Marcas.FirstOrDefaultAsync(x => x.Nombre.ToLower() == marcaNombre.ToLower(), ct);
                 if (marca is null) { marca = new Marca { Nombre = marcaNombre }; db.Marcas.Add(marca); }
@@ -67,4 +102,9 @@ public class CrearProductoService(DbContextOptions<ApplicationDbContext> options
             catch (DbUpdateException ex) when (intento < 9 && ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_variantes_Sku" }) { await tx.RollbackAsync(ct); }
         }
     }
+}
+
+public sealed class CampoProductoException(string campo, string mensaje) : ArgumentException(mensaje)
+{
+    public string Campo { get; } = campo;
 }

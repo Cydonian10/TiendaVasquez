@@ -29,6 +29,7 @@ public class ProductosController(ListarProductos listar, ApplicationDbContext db
             return RedirectToAction(nameof(Index));
         }
         catch (JsonException) { ModelState.AddModelError("", "Los datos del formulario no son válidos."); }
+        catch (CampoProductoException ex) { ViewBag.ErrorCampo = ex.Campo; ViewBag.ErrorMensaje = ex.Message; }
         catch (ArgumentException ex) { ModelState.AddModelError("", ex.Message); }
         catch (DbUpdateException) { ModelState.AddModelError("", "No se pudo guardar el producto. Revisa los datos e inténtalo de nuevo."); }
         return await Formulario(datos, ct);
