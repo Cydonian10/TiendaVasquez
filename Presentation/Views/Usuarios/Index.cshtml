@@ -6,10 +6,11 @@
 }
 
 <partial name="_IconosUsuarios" />
+<partial name="_Iconos" />
 
 <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
-        <h1 class="text-3xl font-semibold tracking-tight">Usuarios</h1>
+        <h1 class="flex items-center gap-3 text-3xl font-semibold tracking-tight"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-user" /></svg> Usuarios</h1>
         <p class="mt-2 text-slate-500">Administra las cuentas y los datos de las personas.</p>
     </div>
     <a asp-action="Crear" class="btn border-0 bg-indigo-600 text-white hover:bg-indigo-700">
@@ -19,17 +20,17 @@
 
 <div class="mt-7 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
     <form method="get" class="flex flex-wrap gap-3 border-b border-slate-200 p-4">
-        <label class="input input-bordered flex w-full max-w-sm items-center gap-2">
+        <label class="input flex w-full max-w-sm items-center gap-2">
             <svg class="size-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-search" /></svg>
             <input name="buscar" value="@Model.Buscar" placeholder="Buscar por nombre, correo o DNI" aria-label="Buscar por nombre, correo o DNI" class="grow" />
         </label>
-        <select name="rol" aria-label="Filtrar por rol" class="select select-bordered">
+        <select name="rol" aria-label="Filtrar por rol" class="select">
             <option value="">Todos los roles</option>
             <option value="ADMIN" selected="@(Model.Rol == "ADMIN")">Administrador</option>
             <option value="CLIENTE" selected="@(Model.Rol == "CLIENTE")">Cliente</option>
         </select>
-        <button class="btn btn-outline" type="submit">Filtrar</button>
-        <a asp-action="Index" class="btn btn-ghost">Limpiar</a>
+        <button class="btn btn-outline" type="submit"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-filtro" /></svg> Filtrar</button>
+        <a asp-action="Index" class="btn btn-ghost"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-limpiar" /></svg> Limpiar</a>
     </form>
 
     <div class="overflow-x-auto">
@@ -105,8 +106,8 @@
     <div class="flex items-center justify-between border-t border-slate-200 p-4 text-sm text-slate-500">
         <span>Página @Model.Pagina de @Model.TotalPaginas</span>
         <div class="join">
-            <a class="join-item btn btn-sm @(Model.Pagina == 1 ? "btn-disabled" : "")" asp-action="Index" asp-route-pagina="@(Model.Pagina - 1)" asp-route-buscar="@Model.Buscar" asp-route-rol="@Model.Rol">Anterior</a>
-            <a class="join-item btn btn-sm @(Model.Pagina == Model.TotalPaginas ? "btn-disabled" : "")" asp-action="Index" asp-route-pagina="@(Model.Pagina + 1)" asp-route-buscar="@Model.Buscar" asp-route-rol="@Model.Rol">Siguiente</a>
+            <a class="join-item btn btn-sm @(Model.Pagina == 1 ? "btn-disabled" : "")" asp-action="Index" asp-route-pagina="@(Model.Pagina - 1)" asp-route-buscar="@Model.Buscar" asp-route-rol="@Model.Rol"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-volver" /></svg> Anterior</a>
+            <a class="join-item btn btn-sm @(Model.Pagina == Model.TotalPaginas ? "btn-disabled" : "")" asp-action="Index" asp-route-pagina="@(Model.Pagina + 1)" asp-route-buscar="@Model.Buscar" asp-route-rol="@Model.Rol">Siguiente <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-siguiente" /></svg></a>
         </div>
     </div>
 </div>

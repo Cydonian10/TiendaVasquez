@@ -404,6 +404,10 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Abreviacion")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("text");

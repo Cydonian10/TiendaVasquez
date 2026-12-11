@@ -31,5 +31,6 @@ public class UnidadMedidaConfiguration : IEntityTypeConfiguration<UnidadMedida>
         builder.ToTable("unidades_medida");
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Nombre).IsRequired();
+        builder.Property(x => x.Abreviacion).HasMaxLength(20);
     }
 }

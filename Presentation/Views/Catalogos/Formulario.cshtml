@@ -1,0 +1,29 @@
+@model TiendaVasquez.Presentation.Models.CatalogoFormulario
+@{ var editando = Model.Id.HasValue; ViewData["Title"] = (editando ? "Editar" : "Crear") + " - " + ViewBag.TituloCatalogo; }
+<partial name="_Iconos" />
+<div class="max-w-xl">
+    <h1 class="flex items-center gap-3 text-2xl font-semibold"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-@ViewBag.Tipo" /></svg> @(editando ? "Editar" : "Crear") · @ViewBag.TituloCatalogo</h1>
+    <form asp-action="Guardar" asp-route-tipo="@ViewBag.Tipo" method="post" class="mt-6 rounded-xl bg-white p-6 shadow-sm" novalidate>
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="Pagina" type="hidden" />
+        <input asp-for="Buscar" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-error" role="alert"></div>
+        <fieldset class="fieldset">
+            <legend class="fieldset-legend"><label asp-for="Nombre">Nombre</label></legend>
+            <input asp-for="Nombre" class="input w-full @(ViewData.ModelState["Nombre"]?.Errors.Count > 0 ? "input-error" : "")" maxlength="150" aria-describedby="nombre-error" />
+            <span id="nombre-error" asp-validation-for="Nombre" class="text-error text-sm" role="alert"></span>
+        </fieldset>
+        @if (ViewBag.Tipo == "unidades")
+        {
+            <fieldset class="fieldset">
+                <legend class="fieldset-legend"><label asp-for="Abreviacion">Abreviación</label></legend>
+                <input asp-for="Abreviacion" class="input w-full @(ViewData.ModelState["Abreviacion"]?.Errors.Count > 0 ? "input-error" : "")" maxlength="20" placeholder="Ej. kg, und" aria-describedby="abreviacion-error" aria-invalid="@(ViewData.ModelState["Abreviacion"]?.Errors.Count > 0 ? "true" : null)" />
+                <span id="abreviacion-error" asp-validation-for="Abreviacion" class="text-error text-sm" role="alert"></span>
+            </fieldset>
+        }
+        <div class="mt-6 flex flex-wrap gap-3">
+            <button type="submit" class="btn btn-primary"><svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-guardar" /></svg> Guardar</button>
+            <a asp-action="Index" asp-route-tipo="@ViewBag.Tipo" asp-route-pagina="@Model.Pagina" asp-route-buscar="@Model.Buscar" class="btn btn-ghost"><svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-volver" /></svg> Cancelar</a>
+        </div>
+    </form>
+</div>

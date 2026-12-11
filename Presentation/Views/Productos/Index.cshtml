@@ -3,6 +3,7 @@
     ViewData["Title"] = "Productos";
 }
 
+<partial name="_Iconos" />
 <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
     <symbol id="producto-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></symbol>
     <symbol id="producto-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -12,7 +13,7 @@
 
 <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
-        <h1 class="text-3xl font-semibold tracking-tight">Productos</h1>
+        <h1 class="flex items-center gap-3 text-3xl font-semibold tracking-tight"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-producto" /></svg> Productos</h1>
         <p class="mt-2 text-slate-500">Consulta los productos y sus variantes.</p>
     </div>
     <a asp-action="Crear" class="btn border-0 bg-indigo-600 text-white">
@@ -27,8 +28,8 @@
             <svg class="size-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#producto-search" /></svg>
             <input name="buscar" value="@Model.Buscar" placeholder="Buscar por nombre" aria-label="Buscar por nombre" class="grow" />
         </label>
-        <button type="submit" class="btn btn-outline">Buscar</button>
-        <a asp-action="Index" class="btn btn-ghost">Limpiar</a>
+        <button type="submit" class="btn btn-outline"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#producto-search" /></svg> Buscar</button>
+        <a asp-action="Index" class="btn btn-ghost"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-limpiar" /></svg> Limpiar</a>
     </form>
 
     @if (Model.Productos.Count == 0)
@@ -115,19 +116,19 @@
         <div class="join">
             @if (Model.Pagina > 1)
             {
-                <a class="join-item btn btn-sm" asp-action="Index" asp-route-pagina="@(Model.Pagina - 1)" asp-route-buscar="@Model.Buscar">Anterior</a>
+                <a class="join-item btn btn-sm" asp-action="Index" asp-route-pagina="@(Model.Pagina - 1)" asp-route-buscar="@Model.Buscar"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-volver" /></svg> Anterior</a>
             }
             else
             {
-                <button type="button" class="join-item btn btn-sm" disabled>Anterior</button>
+                <button type="button" class="join-item btn btn-sm" disabled><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-volver" /></svg> Anterior</button>
             }
             @if (Model.Pagina < Model.TotalPaginas)
             {
-                <a class="join-item btn btn-sm" asp-action="Index" asp-route-pagina="@(Model.Pagina + 1)" asp-route-buscar="@Model.Buscar">Siguiente</a>
+                <a class="join-item btn btn-sm" asp-action="Index" asp-route-pagina="@(Model.Pagina + 1)" asp-route-buscar="@Model.Buscar">Siguiente <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-siguiente" /></svg></a>
             }
             else
             {
-                <button type="button" class="join-item btn btn-sm" disabled>Siguiente</button>
+                <button type="button" class="join-item btn btn-sm" disabled>Siguiente <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-siguiente" /></svg></button>
             }
         </div>
     </nav>

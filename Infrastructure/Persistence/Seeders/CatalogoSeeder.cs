@@ -11,8 +11,8 @@ public static class CatalogoSeeder
         var marca = await db.Marcas.FirstOrDefaultAsync(x => x.Nombre == "Marca ejemplo", ct) ?? new Marca { Nombre = "Marca ejemplo" };
         var categoria = await db.Categorias.FirstOrDefaultAsync(x => x.Nombre == "Ropa", ct) ?? new Categoria { Nombre = "Ropa" };
         var categoriaPantalon = await db.Categorias.FirstOrDefaultAsync(x => x.Nombre == "Pantalones", ct) ?? new Categoria { Nombre = "Pantalones" };
-        var unidad = await db.UnidadesMedida.FirstOrDefaultAsync(x => x.Nombre == "Unidad", ct) ?? new UnidadMedida { Nombre = "Unidad" };
-        var caja = await db.UnidadesMedida.FirstOrDefaultAsync(x => x.Nombre == "Caja", ct) ?? new UnidadMedida { Nombre = "Caja" };
+        var unidad = await db.UnidadesMedida.FirstOrDefaultAsync(x => x.Nombre == "Unidad", ct) ?? new UnidadMedida { Nombre = "Unidad", Abreviacion = "und" };
+        var caja = await db.UnidadesMedida.FirstOrDefaultAsync(x => x.Nombre == "Caja", ct) ?? new UnidadMedida { Nombre = "Caja", Abreviacion = "cja" };
         var talla = await db.Atributos.FirstOrDefaultAsync(x => x.Nombre == "Talla", ct) ?? new Atributo { Nombre = "Talla" };
         var color = await db.Atributos.FirstOrDefaultAsync(x => x.Nombre == "Color", ct) ?? new Atributo { Nombre = "Color" };
         foreach (var entidad in new object[] { marca, categoria, categoriaPantalon, unidad, caja, talla, color })

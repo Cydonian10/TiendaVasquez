@@ -3,14 +3,15 @@
     ViewData["Title"] = "Eliminar producto";
 }
 
+<partial name="_Iconos" />
 <div class="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-    <h1 class="text-2xl font-semibold">Eliminar producto</h1>
+    <h1 class="flex items-center gap-3 text-2xl font-semibold"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-eliminar" /></svg> Eliminar producto</h1>
     <p class="mt-4">¿Deseas eliminar «@Model.Nombre» y sus @Model.TotalVariantes @(Model.TotalVariantes == 1 ? "variante" : "variantes")?</p>
     <p class="mt-2 text-sm text-slate-600">Se eliminarán también sus precios y existencias. Esta acción no se puede deshacer.</p>
     <form asp-action="Eliminar" asp-route-id="@Model.Id" method="post" class="mt-6 flex flex-wrap gap-3">
         <input type="hidden" name="buscar" value="@Model.Buscar" />
         <input type="hidden" name="pagina" value="@Model.Pagina" />
-        <button type="submit" class="btn btn-error">Sí, eliminar producto</button>
-        <a asp-action="Index" asp-route-buscar="@Model.Buscar" asp-route-pagina="@Model.Pagina" class="btn btn-ghost">Cancelar</a>
+        <button type="submit" class="btn btn-error"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-eliminar" /></svg> Sí, eliminar producto</button>
+        <a asp-action="Index" asp-route-buscar="@Model.Buscar" asp-route-pagina="@Model.Pagina" class="btn btn-ghost"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-volver" /></svg> Cancelar</a>
     </form>
 </div>
