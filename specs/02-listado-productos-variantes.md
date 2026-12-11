@@ -1,6 +1,6 @@
 # SPEC 02 — Listado de productos y variantes
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Dependencias:** SPEC 01
 > **Fecha:** 2026-12-11
 > **Objetivo:** Permitir al administrador consultar productos agrupados con sus variantes y unidades de medida.
@@ -38,16 +38,16 @@ El listado utiliza modelos de lectura con nombre, marca, categorías, unidad pri
 
 ## Criterios de aceptación
 
-- [ ] Un administrador autenticado puede abrir Productos desde el menú; el menú no aparece para otros roles y la ruta también restringe el acceso a `ADMIN`.
-- [ ] Cada página muestra hasta 10 productos y el total corresponde a productos, no a variantes; al cambiar de página se conserva la búsqueda.
-- [ ] Buscar por nombre devuelve productos coincidentes y permite limpiar la búsqueda; el SKU no se utiliza como criterio de búsqueda.
-- [ ] Cada producto muestra nombre, marca, categorías y unidad principal; si no tiene categorías se indica «Sin categorías».
-- [ ] Al desplegar un producto se muestran todas sus variantes, sus atributos o «Sin atributos», SKU, precio y stock; se puede volver a contraer.
-- [ ] El desplegable de unidades muestra la unidad principal y cada unidad secundaria con su factor; cuando no hay secundarias indica «Sin unidades secundarias».
-- [ ] «Nuevo producto» y «Editar producto» aparecen deshabilitados y no ejecutan acciones ni llevan a rutas inexistentes.
-- [ ] Los controles de despliegue y búsqueda funcionan con teclado y tienen nombres accesibles; los iconos decorativos no sustituyen sus etiquetas.
-- [ ] Se distinguen un catálogo vacío y una búsqueda sin coincidencias; el listado sigue siendo utilizable en una pantalla pequeña.
-- [ ] El proyecto compila y la consulta no altera los productos ni sus variantes.
+- [x] Un administrador autenticado puede abrir Productos desde el menú; el menú no aparece para otros roles y la ruta también restringe el acceso a `ADMIN`.
+- [x] Cada página muestra hasta 10 productos y el total corresponde a productos, no a variantes; al cambiar de página se conserva la búsqueda.
+- [x] Buscar por nombre devuelve productos coincidentes y permite limpiar la búsqueda; el SKU no se utiliza como criterio de búsqueda.
+- [x] Cada producto muestra nombre, marca, categorías y unidad principal; si no tiene categorías se indica «Sin categorías».
+- [x] Al desplegar un producto se muestran todas sus variantes, sus atributos o «Sin atributos», SKU, precio y stock; se puede volver a contraer.
+- [x] El desplegable de unidades muestra la unidad principal y cada unidad secundaria con su factor; cuando no hay secundarias indica «Sin unidades secundarias».
+- [x] «Nuevo producto» y «Editar producto» aparecen deshabilitados y no ejecutan acciones ni llevan a rutas inexistentes.
+- [x] Los controles de despliegue y búsqueda funcionan con teclado y tienen nombres accesibles; los iconos decorativos no sustituyen sus etiquetas.
+- [x] Se distinguen un catálogo vacío y una búsqueda sin coincidencias; el listado sigue siendo utilizable en una pantalla pequeña.
+- [x] El proyecto compila y la consulta no altera los productos ni sus variantes.
 
 ## Decisiones tomadas y descartadas
 

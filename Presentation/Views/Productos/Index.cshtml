@@ -54,6 +54,44 @@
                         <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#producto-edit" /></svg>
                         Editar producto
                     </button>
+                    <div class="w-full space-y-2">
+                        <details class="rounded-lg border border-slate-200">
+                            <summary class="cursor-pointer px-4 py-3 font-medium text-indigo-700" aria-label="Variantes de @producto.Nombre">Variantes (@producto.Variantes.Count)</summary>
+                            <ul class="divide-y divide-slate-200 border-t border-slate-200">
+                                @foreach (var variante in producto.Variantes)
+                                {
+                                    <li class="px-4 py-3 text-sm">
+                                        <p class="font-medium text-slate-900">@(variante.Atributos.Count == 0 ? "Sin atributos" : string.Join(", ", variante.Atributos.Select(x => $"{x.Nombre}: {x.Valor}")))</p>
+                                        <dl class="mt-2 flex flex-wrap gap-x-8 gap-y-2">
+                                            <div><dt class="text-slate-500">SKU</dt><dd class="break-all">@variante.Sku</dd></div>
+                                            <div><dt class="text-slate-500">Precio</dt><dd>@variante.Precio.ToString("N2")</dd></div>
+                                            <div><dt class="text-slate-500">Stock</dt><dd>@variante.Stock.ToString("0.####")</dd></div>
+                                        </dl>
+                                    </li>
+                                }
+                            </ul>
+                        </details>
+                        <details class="rounded-lg border border-slate-200">
+                            <summary class="cursor-pointer px-4 py-3 text-sm font-medium text-indigo-700" aria-label="Unidades de medida de @producto.Nombre">Unidades de medida</summary>
+                            <div class="border-t border-slate-200 px-4 py-3 text-sm">
+                                @{ var principal = producto.Unidades.FirstOrDefault(x => x.EsPrincipal); }
+                                <p><span class="text-slate-500">Unidad principal:</span> @principal?.Nombre</p>
+                                @if (!producto.Unidades.Any(x => !x.EsPrincipal))
+                                {
+                                    <p class="mt-2 text-slate-500">Sin unidades secundarias</p>
+                                }
+                                else
+                                {
+                                    <ul class="mt-2 space-y-1">
+                                        @foreach (var unidad in producto.Unidades.Where(x => !x.EsPrincipal))
+                                        {
+                                            <li>1 @unidad.Nombre = @unidad.FactorConversion.ToString("0.####") @principal?.Nombre</li>
+                                        }
+                                    </ul>
+                                }
+                            </div>
+                        </details>
+                    </div>
                 </li>
             }
         </ul>
