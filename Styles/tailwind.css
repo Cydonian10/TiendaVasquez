@@ -4,7 +4,7 @@
 }
 @source "../Presentation/Views/**/*.cshtml";
 @source "../Presentation/**/*.cs";
-@source "../wwwroot/js/alert.js";
+@source "../wwwroot/js/*.js";
 
 @theme {
   --font-sans: "Fredoka", sans-serif;

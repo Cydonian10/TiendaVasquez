@@ -60,7 +60,7 @@ public class ProductoRepository(DbContextOptions<ApplicationDbContext> options) 
         }
     }
 
-    private static async Task<Guid> GuardarInternoAsync(ApplicationDbContext db, ProductoEntrada entrada, CancellationToken ct)
+    internal static async Task<Guid> GuardarInternoAsync(ApplicationDbContext db, ProductoEntrada entrada, CancellationToken ct)
     {
         Producto producto;
         if (entrada.Id is { } id)
@@ -117,7 +117,7 @@ public class ProductoRepository(DbContextOptions<ApplicationDbContext> options) 
         return producto.Id;
     }
 
-    private static void Validar(ProductoEntrada entrada)
+    internal static void Validar(ProductoEntrada entrada)
     {
         if (string.IsNullOrWhiteSpace(entrada.Nombre)) throw new ArgumentException("El nombre es obligatorio.");
         if (entrada.Unidades.Count(x => x.EsPrincipal) != 1 || entrada.Unidades.Any(x => x.FactorConversion <= 0 || (x.EsPrincipal && x.FactorConversion != 1)) || entrada.Unidades.Select(x => x.UnidadMedidaId).Distinct().Count() != entrada.Unidades.Count)
