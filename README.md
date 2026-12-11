@@ -29,6 +29,14 @@ Para recompilar los estilos automáticamente, ejecuta `npm run css:watch` en otr
 
 Los componentes visuales utilizan daisyUI sobre Tailwind CSS v4. Para botones, usa clases como `btn btn-primary`, `btn btn-ghost` o `btn btn-error`; el tema predeterminado se configura en `Styles/tailwind.css`.
 
+Para un campo con sugerencias filtrables y valores nuevos, añade `data-buscador` a un `input` asociado mediante `list` a un `datalist`. El layout carga el comportamiento compartido automáticamente; conserva una etiqueta accesible y un `id` único para el `datalist`. Para campos añadidos dinámicamente, llama a `inicializarBuscadores(contenedor)` después de insertarlos.
+
+```html
+<label for="marca">Marca</label>
+<input id="marca" class="input w-full" data-buscador list="marcas" />
+<datalist id="marcas"><option value="Bosch"></option></datalist>
+```
+
 ## Correr Producto en desrrollo
 
 `DOTNET_USE_POLLING_FILE_WATCHER=1 dotnet watch run`
