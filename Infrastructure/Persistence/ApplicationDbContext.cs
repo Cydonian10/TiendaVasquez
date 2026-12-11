@@ -17,6 +17,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<ProductoCategoria> ProductoCategorias => Set<ProductoCategoria>();
     public DbSet<ProductoUnidadMedida> ProductoUnidadesMedida => Set<ProductoUnidadMedida>();
     public DbSet<Variante> Variantes => Set<Variante>();
+    public DbSet<Atributo> Atributos => Set<Atributo>();
+    public DbSet<ValorAtributo> ValoresAtributo => Set<ValorAtributo>();
+    public DbSet<VarianteAtributo> VarianteAtributos => Set<VarianteAtributo>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

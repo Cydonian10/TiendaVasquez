@@ -16,6 +16,8 @@ public class VarianteConfiguration : IEntityTypeConfiguration<Variante>
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Sku).IsRequired();
         builder.HasIndex(x => x.Sku).IsUnique();
+        builder.Property(x => x.FirmaAtributos).IsRequired();
+        builder.HasIndex(x => new { x.ProductoId, x.FirmaAtributos }).IsUnique();
         builder.Property(x => x.Precio).HasPrecision(18, 2);
         builder.Property(x => x.Stock).HasPrecision(18, 4);
         builder.HasOne(x => x.Producto).WithMany(x => x.Variantes)

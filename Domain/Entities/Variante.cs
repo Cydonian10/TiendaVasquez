@@ -9,4 +9,6 @@ public class Variante
     public decimal Precio { get; set; }
     public decimal Stock { get; set; }
     public string? ImagenUrl { get; set; }
+    public string FirmaAtributos { get; set; } = "";
+    public ICollection<VarianteAtributo> Atributos { get; set; } = new List<VarianteAtributo>();
 }

@@ -218,6 +218,21 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.Atributo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("atributos", (string)null);
+                });
+
             modelBuilder.Entity("TiendaVasquez.Domain.Entities.Categoria", b =>
                 {
                     b.Property<Guid>("Id")
@@ -408,11 +423,33 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.ToTable("usuarios_desactivados", (string)null);
                 });
 
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.ValorAtributo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AtributoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Valor")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("valores_atributo", (string)null);
+                });
+
             modelBuilder.Entity("TiendaVasquez.Domain.Entities.Variante", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<string>("FirmaAtributos")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("ImagenUrl")
                         .HasColumnType("text");
@@ -434,9 +471,10 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProductoId");
-
                     b.HasIndex("Sku")
+                        .IsUnique();
+
+                    b.HasIndex("ProductoId", "FirmaAtributos")
                         .IsUnique();
 
                     b.ToTable("variantes", null, t =>
@@ -445,6 +483,24 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_variante_stock_no_negativo", "\"Stock\" >= 0");
                         });
+                });
+
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.VarianteAtributo", b =>
+                {
+                    b.Property<Guid>("VarianteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AtributoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ValorAtributoId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("VarianteId", "AtributoId");
+
+                    b.HasIndex("AtributoId", "ValorAtributoId");
+
+                    b.ToTable("variante_atributos", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -565,6 +621,17 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.ValorAtributo", b =>
+                {
+                    b.HasOne("TiendaVasquez.Domain.Entities.Atributo", "Atributo")
+                        .WithMany()
+                        .HasForeignKey("AtributoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Atributo");
+                });
+
             modelBuilder.Entity("TiendaVasquez.Domain.Entities.Variante", b =>
                 {
                     b.HasOne("TiendaVasquez.Domain.Entities.Producto", "Producto")
@@ -576,6 +643,34 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.Navigation("Producto");
                 });
 
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.VarianteAtributo", b =>
+                {
+                    b.HasOne("TiendaVasquez.Domain.Entities.Atributo", "Atributo")
+                        .WithMany()
+                        .HasForeignKey("AtributoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TiendaVasquez.Domain.Entities.Variante", "Variante")
+                        .WithMany("Atributos")
+                        .HasForeignKey("VarianteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TiendaVasquez.Domain.Entities.ValorAtributo", "ValorAtributo")
+                        .WithMany()
+                        .HasForeignKey("AtributoId", "ValorAtributoId")
+                        .HasPrincipalKey("AtributoId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Atributo");
+
+                    b.Navigation("ValorAtributo");
+
+                    b.Navigation("Variante");
+                });
+
             modelBuilder.Entity("TiendaVasquez.Domain.Entities.Producto", b =>
                 {
                     b.Navigation("Categorias");
@@ -583,6 +678,11 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.Navigation("UnidadesMedida");
 
                     b.Navigation("Variantes");
+                });
+
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.Variante", b =>
+                {
+                    b.Navigation("Atributos");
                 });
 #pragma warning restore 612, 618
         }
