@@ -1,20 +1,46 @@
 @import "tailwindcss";
+
 @plugin "daisyui" {
   themes: light --default;
 }
+
 @source "../Presentation/Views/**/*.cshtml";
 @source "../Presentation/**/*.cs";
 @source "../wwwroot/js/*.js";
+
+/* Mantiene visible el foco, junto al borde del campo. */
+@utility input {
+  @apply focus:outline-offset-0 focus-within:outline-offset-0;
+}
+
+@utility select {
+  @apply focus:outline-offset-0 focus-within:outline-offset-0;
+
+  &:open {
+    @apply outline-offset-0;
+  }
+}
+
+@utility textarea {
+  @apply focus:outline-offset-0 focus-within:outline-offset-0;
+}
 
 @theme {
   --font-sans: "Fredoka", sans-serif;
 }
 
 @keyframes toast-progress {
-  from { transform: scaleX(1); }
-  to { transform: scaleX(0); }
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #toast-container div { animation: none !important; }
+  #toast-container div {
+    animation: none !important;
+  }
 }

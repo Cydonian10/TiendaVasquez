@@ -17,7 +17,13 @@
             <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="nombre">Nombre</label></legend><input id="nombre" class="input validator w-full" required maxlength="150" placeholder="Ej. Tornillo galvanizado" /><p id="nombre-error" class="validator-hint hidden"></p></fieldset>
             <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="marca">Marca</label></legend><input data-buscador id="marca" list="marcas" class="input validator w-full" required maxlength="150" placeholder="Buscar o crear una marca" autocomplete="off" /><p id="marca-error" class="validator-hint hidden"></p><datalist id="marcas">@foreach (var x in ViewBag.Marcas) { <option value="@x"></option> }</datalist></fieldset>
             <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="categoria">Categoría</label></legend><input data-buscador id="categoria" list="categorias" class="input validator w-full" maxlength="150" placeholder="Buscar o crear una categoría" autocomplete="off" /><p id="categoria-error" class="validator-hint hidden"></p><datalist id="categorias">@foreach (var x in ViewBag.Categorias) { <option value="@x"></option> }</datalist><span class="label">Opcional</span></fieldset>
-            <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="principal">Unidad principal</label></legend><select id="principal" class="select validator w-full" required><option value="">Seleccionar unidad</option>@foreach (var x in ViewBag.Unidades) { <option value="@x.Id">@x.Nombre</option> }</select><p id="principal-error" class="validator-hint hidden"></p></fieldset>
+            <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="principal">Unidad principal</label></legend>
+                <select id="principal" class="select validator w-full" required><option value="">
+                    Seleccionar unidad
+                    </option>@foreach (var x in ViewBag.Unidades) { <option value="@x.Id">@x.Nombre</option> }
+                </select>
+                <p id="principal-error" class="validator-hint hidden"></p>
+            </fieldset>
             <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="precio">Precio inicial por unidad (S/)</label></legend><input id="precio" type="number" min="0" step="0.01" class="input validator w-full" placeholder="0.00" /><p id="precio-error" class="validator-hint hidden"></p></fieldset>
             <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="stock">Stock inicial</label></legend><input id="stock" type="number" min="0" step="0.0001" class="input validator w-full" placeholder="0" /><p id="stock-error" class="validator-hint hidden"></p></fieldset>
             <p class="text-sm text-slate-500 sm:col-span-2">Si dejas el precio o stock vacío, se guardará como 0. Se genera un SKU automáticamente por variante.</p>
