@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using TiendaVasquez.Domain.Common;
 using TiendaVasquez.Domain.Repository;
 using TiendaVasquez.Infrastructure.Persistence;
+using TiendaVasquez.Infrastructure.Persistence.Seeders;
 using TiendaVasquez.Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,6 +33,12 @@ builder.Services.AddDbContext<ApplicationDbContext>(
                 "Configura ConnectionStrings:DefaultConnection para usar la base de datos."
             );
         options.UseNpgsql(connectionString);
+        options.UseSeeding((_, _) =>
+            SeedIdentityAsync(services, builder.Environment.IsDevelopment()).GetAwaiter().GetResult()
+        );
+        options.UseAsyncSeeding(async (_, _, _) =>
+            await SeedIdentityAsync(services, builder.Environment.IsDevelopment())
+        );
     }
 );
 
@@ -105,46 +112,18 @@ if (
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     await db.Database.MigrateAsync();
 
-    if (app.Environment.IsDevelopment())
-    {
-        var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
-        var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-        foreach (var role in new[] { "ADMIN", "CLIENTE" })
-            if (!await roles.RoleExistsAsync(role))
-            {
-                var created = await roles.CreateAsync(new IdentityRole(role));
-                if (!created.Succeeded)
-                    throw new InvalidOperationException(
-                        string.Join("; ", created.Errors.Select(e => e.Description))
-                    );
-            }
-        const string email = "admin@tiendavasquez.local";
-        const string password = "TiendaVasquez2026!";
-
-        if (await users.FindByEmailAsync(email) is null)
-        {
-            var user = new IdentityUser
-            {
-                UserName = email,
-                Email = email,
-                EmailConfirmed = true,
-            };
-            var result = await users.CreateAsync(user, password);
-            if (!result.Succeeded)
-                throw new InvalidOperationException(
-                    string.Join("; ", result.Errors.Select(error => error.Description))
-                );
-        }
-        var admin = await users.FindByEmailAsync(email);
-        if (admin is not null && !await users.IsInRoleAsync(admin, "ADMIN"))
-        {
-            var assigned = await users.AddToRoleAsync(admin, "ADMIN");
-            if (!assigned.Succeeded)
-                throw new InvalidOperationException(
-                    string.Join("; ", assigned.Errors.Select(e => e.Description))
-                );
-        }
-    }
 }
 
 app.Run();
+
+
+static async Task SeedIdentityAsync(IServiceProvider services, bool isDevelopment)
+{
+    var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
+    await RolSeeder.SeedAsync(roles);
+    if (isDevelopment)
+    {
+        var users = services.GetRequiredService<UserManager<IdentityUser>>();
+        await UsuarioSeeder.SeedAsync(users);
+    }
+}

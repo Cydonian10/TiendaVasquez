@@ -28,3 +28,7 @@ La contraseña y los demás valores de la cadena de conexión deben coincidir co
 Para recompilar los estilos automáticamente, ejecuta `npm run css:watch` en otra terminal. Antes de publicar, ejecuta `npm run css:build`. Fredoka se carga desde Google Fonts: admite 400 y 600 y llega hasta 700; al solicitar 800, el navegador utiliza el peso más cercano disponible.
 
 Los componentes visuales utilizan daisyUI sobre Tailwind CSS v4. Para botones, usa clases como `btn btn-primary`, `btn btn-ghost` o `btn btn-error`; el tema predeterminado se configura en `Styles/tailwind.css`.
+
+## Correr Producto en desrrollo
+
+`DOTNET_USE_POLLING_FILE_WATCHER=1 dotnet watch run`
