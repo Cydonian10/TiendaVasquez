@@ -77,6 +77,42 @@ public class ProductosController(ListarProductos listar, ApplicationDbContext db
         return await Formulario(datos, ct);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Eliminar(Guid id, string? buscar, int pagina = 1, CancellationToken ct = default)
+    {
+        var producto = await db.Productos.AsNoTracking()
+            .Where(x => x.Id == id)
+            .Select(x => new ProductoEliminarViewModel(x.Id, x.Nombre, x.Variantes.Count, buscar, pagina))
+            .SingleOrDefaultAsync(ct);
+        return producto is null ? NotFound() : View(producto);
+    }
+
+    [HttpPost, ActionName("Eliminar"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> ConfirmarEliminar(Guid id, string? buscar, int pagina = 1, CancellationToken ct = default)
+    {
+        var producto = await db.Productos.SingleOrDefaultAsync(x => x.Id == id, ct);
+        if (producto is null) return NotFound();
+
+        db.Productos.Remove(producto);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return NotFound();
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Mensaje"] = "No se pudo eliminar el producto. Inténtalo de nuevo.";
+            TempData["TipoMensaje"] = "error";
+            return RedirectToAction(nameof(Eliminar), new { id, buscar, pagina });
+        }
+
+        TempData["Mensaje"] = "El producto y sus variantes se eliminaron correctamente.";
+        return RedirectToAction(nameof(Index), new { buscar, pagina });
+    }
+
     private async Task<IActionResult> Formulario(string? datos, CancellationToken ct)
     {
         ViewBag.Datos = datos ?? "";

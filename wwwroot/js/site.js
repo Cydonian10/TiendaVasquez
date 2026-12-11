@@ -8,7 +8,8 @@
     const cancelar = document.getElementById('confirmacion-cancelar');
     const icono = document.getElementById('confirmacion-icono');
     let pendiente = null;
-    let autorizado = null;1
+    let autorizado = null;
+    modal.dataset.confirmacionLista = 'true';
     document.addEventListener('submit', (event) => {
         const form = event.target;
         if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm-title')) return;
