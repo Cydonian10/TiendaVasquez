@@ -1,0 +1,54 @@
+@model TiendaVasquez.Presentation.Models.CatalogoListado
+@{ ViewData["Title"] = Model.Titulo; }
+<partial name="_Iconos" />
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div><h1 class="flex items-center gap-3 text-2xl font-semibold"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-@Model.Tipo" /></svg> @Model.Titulo</h1><p class="mt-1 text-slate-500">Administra los registros disponibles para los productos.</p></div>
+    <a asp-action="Crear" asp-route-pagina="@Model.Pagina" asp-route-buscar="@Model.Buscar" class="btn btn-primary"><svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-agregar" /></svg> Crear nuevo</a>
+</div>
+<form method="get" asp-action="Index" class="mb-4 flex flex-wrap items-end gap-3">
+    <fieldset class="fieldset w-full max-w-sm">
+        <legend class="fieldset-legend"><label for="buscar-catalogo">Buscar por nombre</label></legend>
+        <input id="buscar-catalogo" name="buscar" value="@Model.Buscar" class="input w-full" placeholder="Escribe un nombre" />
+    </fieldset>
+    <button type="submit" class="btn btn-outline"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-filtro" /></svg> Buscar</button>
+    <a asp-action="Index" class="btn btn-ghost"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-limpiar" /></svg> Limpiar</a>
+</form>
+<div class="overflow-x-auto rounded-xl bg-white shadow-sm">
+    <table class="table">
+        <thead><tr><th>Nombre</th><th class="text-right">Acciones</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model.Elementos)
+        {
+            <tr>
+                <td>@item.Nombre</td>
+                
+                <td><div class="flex justify-end gap-2">
+                    <a asp-action="Editar" asp-route-id="@item.Id" asp-route-pagina="@Model.Pagina" asp-route-buscar="@Model.Buscar" class="btn btn-sm btn-ghost" aria-label="Editar @item.Nombre"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-editar" /></svg> Editar</a>
+                    <form asp-action="Eliminar" asp-route-id="@item.Id" method="post" data-confirm-title="¿Eliminar registro?" data-confirm-message="¿Deseas eliminar ‘@item.Nombre’? Esta acción no se puede deshacer." data-confirm-button="Eliminar" data-confirm-danger="true">
+                        <input type="hidden" name="pagina" value="@Model.Pagina" />
+                        <input type="hidden" name="buscar" value="@Model.Buscar" />
+                        <button type="submit" class="btn btn-sm btn-error btn-outline" aria-label="Eliminar @item.Nombre"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-eliminar" /></svg> Eliminar</button>
+                    </form>
+                </div></td>
+            </tr>
+        }
+        @if (Model.Elementos.Count == 0) { <tr><td colspan="2" class="py-8 text-center text-slate-500">@(Model.Buscar is null ? "No hay registros todavía." : "No se encontraron registros para esta búsqueda.")</td></tr> }
+        </tbody>
+    </table>
+</div>
+
+<nav class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4 text-sm text-slate-500" aria-label="Paginación de @Model.Titulo">
+    <span>@Model.TotalRegistros @(Model.TotalRegistros == 1 ? "registro" : "registros") · Página @Model.Pagina de @Model.TotalPaginas</span>
+    <div class="join">
+        @if (Model.Pagina > 1)
+        {
+            <a class="join-item btn btn-sm" asp-action="Index" asp-route-pagina="@(Model.Pagina - 1)" asp-route-buscar="@Model.Buscar"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-volver" /></svg> Anterior</a>
+        }
+        else { <button type="button" class="join-item btn btn-sm" disabled><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-volver" /></svg> Anterior</button> }
+        @if (Model.Pagina < Model.TotalPaginas)
+        {
+            <a class="join-item btn btn-sm" asp-action="Index" asp-route-pagina="@(Model.Pagina + 1)" asp-route-buscar="@Model.Buscar">Siguiente <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-siguiente" /></svg></a>
+        }
+        else { <button type="button" class="join-item btn btn-sm" disabled>Siguiente <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-siguiente" /></svg></button> }
+    </div>
+</nav>
