@@ -10,6 +10,11 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<UsuarioDesactivado> UsuariosDesactivados => Set<UsuarioDesactivado>();
     public DbSet<Persona> Personas => Set<Persona>();
     public DbSet<Tarea> Tareas => Set<Tarea>();
+    public DbSet<Marca> Marcas => Set<Marca>();
+    public DbSet<Categoria> Categorias => Set<Categoria>();
+    public DbSet<UnidadMedida> UnidadesMedida => Set<UnidadMedida>();
+    public DbSet<Producto> Productos => Set<Producto>();
+    public DbSet<ProductoCategoria> ProductoCategorias => Set<ProductoCategoria>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

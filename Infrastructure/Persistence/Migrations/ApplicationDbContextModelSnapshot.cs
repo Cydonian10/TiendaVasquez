@@ -218,6 +218,36 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.Categoria", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("categorias", (string)null);
+                });
+
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.Marca", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("marcas", (string)null);
+                });
+
             modelBuilder.Entity("TiendaVasquez.Domain.Entities.Persona", b =>
                 {
                     b.Property<Guid>("Id")
@@ -262,6 +292,47 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.ToTable("personas", (string)null);
                 });
 
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.Producto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Descripcion")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ImagenUrl")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("MarcaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MarcaId");
+
+                    b.ToTable("productos", (string)null);
+                });
+
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.ProductoCategoria", b =>
+                {
+                    b.Property<Guid>("ProductoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CategoriaId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ProductoId", "CategoriaId");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.ToTable("producto_categorias", (string)null);
+                });
+
             modelBuilder.Entity("TiendaVasquez.Domain.Entities.Tarea", b =>
                 {
                     b.Property<Guid>("Id")
@@ -279,6 +350,21 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("tareas", (string)null);
+                });
+
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.UnidadMedida", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("unidades_medida", (string)null);
                 });
 
             modelBuilder.Entity("TiendaVasquez.Domain.Entities.UsuarioDesactivado", b =>
@@ -351,6 +437,36 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.Producto", b =>
+                {
+                    b.HasOne("TiendaVasquez.Domain.Entities.Marca", "Marca")
+                        .WithMany()
+                        .HasForeignKey("MarcaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Marca");
+                });
+
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.ProductoCategoria", b =>
+                {
+                    b.HasOne("TiendaVasquez.Domain.Entities.Categoria", "Categoria")
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TiendaVasquez.Domain.Entities.Producto", "Producto")
+                        .WithMany("Categorias")
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Categoria");
+
+                    b.Navigation("Producto");
+                });
+
             modelBuilder.Entity("TiendaVasquez.Domain.Entities.UsuarioDesactivado", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
@@ -358,6 +474,11 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                         .HasForeignKey("TiendaVasquez.Domain.Entities.UsuarioDesactivado", "UsuarioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.Producto", b =>
+                {
+                    b.Navigation("Categorias");
                 });
 #pragma warning restore 612, 618
         }
