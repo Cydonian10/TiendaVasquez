@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace TiendaVasquez.Infrastructure.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class AgregarAtributosVariantes : Migration
+    public partial class ActualizarModelo : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

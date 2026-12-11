@@ -12,8 +12,8 @@ using TiendaVasquez.Infrastructure.Persistence;
 namespace TiendaVasquez.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261211033838_AgregarAtributosVariantes")]
-    partial class AgregarAtributosVariantes
+    [Migration("20261211132508_ActualizarModelo")]
+    partial class ActualizarModelo
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
