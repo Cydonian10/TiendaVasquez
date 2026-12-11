@@ -9,4 +9,6 @@ public class Producto
     public Guid MarcaId { get; set; }
     public Marca Marca { get; set; } = null!;
     public ICollection<ProductoCategoria> Categorias { get; set; } = new List<ProductoCategoria>();
+    public ICollection<ProductoUnidadMedida> UnidadesMedida { get; set; } = new List<ProductoUnidadMedida>();
+    public ICollection<Variante> Variantes { get; set; } = new List<Variante>();
 }

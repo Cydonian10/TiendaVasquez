@@ -333,6 +333,37 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.ToTable("producto_categorias", (string)null);
                 });
 
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.ProductoUnidadMedida", b =>
+                {
+                    b.Property<Guid>("ProductoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UnidadMedidaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("EsPrincipal")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("FactorConversion")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.HasKey("ProductoId", "UnidadMedidaId");
+
+                    b.HasIndex("ProductoId")
+                        .IsUnique()
+                        .HasFilter("\"EsPrincipal\"");
+
+                    b.HasIndex("UnidadMedidaId");
+
+                    b.ToTable("producto_unidades_medida", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_producto_unidad_factor_positivo", "\"FactorConversion\" > 0");
+
+                            t.HasCheckConstraint("ck_producto_unidad_principal_factor", "NOT \"EsPrincipal\" OR \"FactorConversion\" = 1");
+                        });
+                });
+
             modelBuilder.Entity("TiendaVasquez.Domain.Entities.Tarea", b =>
                 {
                     b.Property<Guid>("Id")
@@ -375,6 +406,45 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.HasKey("UsuarioId");
 
                     b.ToTable("usuarios_desactivados", (string)null);
+                });
+
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.Variante", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ImagenUrl")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Precio")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<Guid>("ProductoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Sku")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Stock")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductoId");
+
+                    b.HasIndex("Sku")
+                        .IsUnique();
+
+                    b.ToTable("variantes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_variante_precio_no_negativo", "\"Precio\" >= 0");
+
+                            t.HasCheckConstraint("ck_variante_stock_no_negativo", "\"Stock\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -467,6 +537,25 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.Navigation("Producto");
                 });
 
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.ProductoUnidadMedida", b =>
+                {
+                    b.HasOne("TiendaVasquez.Domain.Entities.Producto", "Producto")
+                        .WithMany("UnidadesMedida")
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TiendaVasquez.Domain.Entities.UnidadMedida", "UnidadMedida")
+                        .WithMany()
+                        .HasForeignKey("UnidadMedidaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Producto");
+
+                    b.Navigation("UnidadMedida");
+                });
+
             modelBuilder.Entity("TiendaVasquez.Domain.Entities.UsuarioDesactivado", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
@@ -476,9 +565,24 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.Variante", b =>
+                {
+                    b.HasOne("TiendaVasquez.Domain.Entities.Producto", "Producto")
+                        .WithMany("Variantes")
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Producto");
+                });
+
             modelBuilder.Entity("TiendaVasquez.Domain.Entities.Producto", b =>
                 {
                     b.Navigation("Categorias");
+
+                    b.Navigation("UnidadesMedida");
+
+                    b.Navigation("Variantes");
                 });
 #pragma warning restore 612, 618
         }
