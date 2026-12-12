@@ -10,6 +10,7 @@ using TiendaVasquez.Domain.Repository;
 using TiendaVasquez.Infrastructure.Persistence;
 using TiendaVasquez.Infrastructure.Persistence.Seeders;
 using TiendaVasquez.Infrastructure.Repositories;
+using TiendaVasquez.Presentation.Pdf;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -76,6 +77,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
+builder.Services.AddScoped<IVentaRepository, VentaRepository>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<TicketVentaPdf>();
 builder.Services.AddScoped<IMarcaRepository, MarcaRepository>();
 builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
 builder.Services.AddScoped<IUnidadMedidaRepository, UnidadMedidaRepository>();

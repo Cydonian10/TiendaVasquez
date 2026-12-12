@@ -248,6 +248,66 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.ToTable("categorias", (string)null);
                 });
 
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.DetalleVenta", b =>
+                {
+                    b.Property<Guid>("VentaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Linea")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CantidadPrincipal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("Factor")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("PrecioUnitario")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("Producto")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Sku")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("Unidad")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UnidadMedidaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Variante")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("VarianteId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("VentaId", "Linea");
+
+                    b.ToTable("venta_detalles", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_detalle_venta_cantidades", "\"Cantidad\" > 0 AND \"Factor\" > 0 AND \"CantidadPrincipal\" = \"Cantidad\" * \"Factor\"");
+
+                            t.HasCheckConstraint("ck_detalle_venta_importes", "\"PrecioUnitario\" >= 0 AND \"Subtotal\" = round(\"Cantidad\" * \"PrecioUnitario\", 2)");
+                        });
+                });
+
             modelBuilder.Entity("TiendaVasquez.Domain.Entities.Marca", b =>
                 {
                     b.Property<Guid>("Id")
@@ -507,6 +567,58 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.ToTable("variante_atributos", (string)null);
                 });
 
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.Venta", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal?>("EfectivoRecibido")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MedioPago")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("Numero")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Numero"));
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Vendedor")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal?>("Vuelto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Numero")
+                        .IsUnique();
+
+                    b.HasIndex("FechaUtc", "Numero");
+
+                    b.ToTable("ventas", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_venta_pago", "(\"MedioPago\" = 1 AND \"EfectivoRecibido\" IS NOT NULL AND \"Vuelto\" IS NOT NULL\n    AND \"EfectivoRecibido\" >= \"Total\" AND \"Vuelto\" = \"EfectivoRecibido\" - \"Total\")\nOR (\"MedioPago\" IN (2, 3) AND \"EfectivoRecibido\" IS NULL AND \"Vuelto\" IS NULL)");
+
+                            t.HasCheckConstraint("ck_venta_total", "\"Total\" >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -554,6 +666,15 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.DetalleVenta", b =>
+                {
+                    b.HasOne("TiendaVasquez.Domain.Entities.Venta", null)
+                        .WithMany("Detalles")
+                        .HasForeignKey("VentaId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -687,6 +808,11 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("TiendaVasquez.Domain.Entities.Variante", b =>
                 {
                     b.Navigation("Atributos");
+                });
+
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.Venta", b =>
+                {
+                    b.Navigation("Detalles");
                 });
 #pragma warning restore 612, 618
         }

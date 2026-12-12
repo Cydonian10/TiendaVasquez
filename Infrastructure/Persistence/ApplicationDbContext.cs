@@ -20,6 +20,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Atributo> Atributos => Set<Atributo>();
     public DbSet<ValorAtributo> ValoresAtributo => Set<ValorAtributo>();
     public DbSet<VarianteAtributo> VarianteAtributos => Set<VarianteAtributo>();
+    public DbSet<Venta> Ventas => Set<Venta>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

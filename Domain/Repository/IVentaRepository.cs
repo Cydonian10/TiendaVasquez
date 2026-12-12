@@ -1,0 +1,15 @@
+using TiendaVasquez.Domain.DTOs.Ventas;
+
+namespace TiendaVasquez.Domain.Repository;
+
+public interface IVentaRepository
+{
+    Task<FiltrosVentaDto> ObtenerFiltrosAsync(CancellationToken ct);
+    Task<CatalogoVentaDto> ListarCatalogoAsync(CatalogoVentaFiltroDto filtro, int tamanoPagina, CancellationToken ct);
+    Task<ResultadoVentaDto> RegistrarAsync(RegistrarVentaDto entrada,
+        Func<IReadOnlyDictionary<Guid, DisponibilidadVentaDto>, PreparacionVentaDto> preparar, CancellationToken ct);
+    Task<IReadOnlyList<ResumenVentaDto>> ListarRecientesAsync(int cantidad, CancellationToken ct);
+    Task<HistorialVentaDto> ListarHistorialAsync(DateOnly fecha, DateTime inicioUtc, DateTime finUtc,
+        int pagina, int tamanoPagina, CancellationToken ct);
+    Task<TicketVentaDto?> ObtenerTicketAsync(Guid id, CancellationToken ct);
+}

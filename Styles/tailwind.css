@@ -44,3 +44,23 @@
     animation: none !important;
   }
 }
+
+@media print {
+  body:has(#ticket-venta) {
+    background: white;
+  }
+
+  body:has(#ticket-venta) .drawer {
+    display: block;
+  }
+
+  body:has(#ticket-venta) .drawer-content > header,
+  body:has(#ticket-venta) .drawer-side {
+    display: none;
+  }
+
+  body:has(#ticket-venta) main {
+    max-width: none;
+    padding: 0;
+  }
+}

@@ -15,7 +15,13 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0" PrivateAssets="all" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="PDFsharp-MigraDoc" Version="6.2.4" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Presentation/Pdf/Fonts/*.ttf" />
+    <None Update="Presentation/Pdf/Fonts/Lato-OFL.txt" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -1,3 +1,7 @@
+@{
+    var enVentas = ViewContext.RouteData.Values["controller"]?.ToString() == "Ventas";
+    var enHistorial = enVentas && ViewContext.RouteData.Values["action"]?.ToString() == "Historial";
+}
 <!DOCTYPE html>
 <html lang="es" data-theme="light">
 <head>
@@ -12,7 +16,7 @@
 <body class="min-h-screen bg-slate-100 font-sans text-slate-900">
     <div class="drawer lg:drawer-open">
         <input id="menu-admin" type="checkbox" class="drawer-toggle" />
-        <div class="drawer-content min-h-screen">
+        <div class="drawer-content min-h-screen min-w-0">
             <header class="flex h-16 items-center gap-4 border-b border-slate-200 bg-white px-5 lg:px-10">
                 <label for="menu-admin" class="btn btn-square btn-ghost lg:hidden" aria-label="Abrir menú">☰</label>
                 <span class="text-sm text-slate-500">
@@ -34,6 +38,18 @@
                 <ul class="menu mt-3 w-full gap-1 p-0">
                     @if (User.IsInRole("ADMIN"))
                     {
+                        <li>
+                            <a asp-controller="Ventas" asp-action="Index" aria-current="@(enVentas && !enHistorial ? "page" : null)" class="@(enVentas && !enHistorial ? "bg-indigo-500/30 text-white" : "")">
+                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v12H3zM7 9V3h10v6M7 14h2m4 0h4M7 17h2m4 0h4"/></svg>
+                                <span>Punto de venta</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Ventas" asp-action="Historial" aria-current="@(enHistorial ? "page" : null)" class="@(enHistorial ? "bg-indigo-500/30 text-white" : "")">
+                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7m2-5v5l3 2"/></svg>
+                                <span>Historial de ventas</span>
+                            </a>
+                        </li>
                         <li>
                             <a asp-controller="Usuarios" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Usuarios" ? "bg-indigo-500/30 text-white" : "")">♙ <span>Usuarios y personas</span></a>
                         </li>

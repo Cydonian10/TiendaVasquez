@@ -1,0 +1,214 @@
+@model TiendaVasquez.Presentation.Models.PuntoVentaViewModel
+@{
+    ViewData["Title"] = "Punto de venta";
+}
+
+<div id="punto-venta" data-catalogo="@Url.Action("Catalogo")" data-venta-id="@Guid.NewGuid()" class="space-y-6 pb-16 xl:pb-0">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Punto de venta</h1>
+            <p class="mt-1 text-sm text-slate-600 sm:text-base">Selecciona productos, elige su presentación y registra el cobro.</p>
+        </div>
+        <button id="abrir-recientes" type="button" class="btn border-slate-200 bg-white text-slate-700">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9 8h6m-6 4h6"/></svg>
+            Tickets recientes
+        </button>
+    </div>
+
+    <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,0.58fr)]">
+        <section class="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="titulo-catalogo">
+            <div class="border-b border-slate-200 p-4 sm:p-5">
+                <h2 id="titulo-catalogo" class="text-xl font-semibold">Catálogo</h2>
+                <form id="filtros-venta" role="search" class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                    <fieldset class="fieldset col-span-2 min-w-0 sm:col-span-1">
+                        <legend class="fieldset-legend"><label for="venta-buscar">Producto o SKU</label></legend>
+                        <input id="venta-buscar" type="search" name="buscar" class="input w-full" placeholder="Buscar producto o SKU" maxlength="150" autocomplete="off" />
+                    </fieldset>
+                    <fieldset class="fieldset min-w-0">
+                        <legend class="fieldset-legend"><label for="venta-categoria">Categoría</label></legend>
+                        <select id="venta-categoria" name="categoria" class="select w-full">
+                            <option value="">Todas</option>
+                            @foreach (var categoria in Model.Categorias)
+                            {
+                                <option value="@categoria.Id">@categoria.Nombre</option>
+                            }
+                        </select>
+                    </fieldset>
+                    <fieldset class="fieldset min-w-0">
+                        <legend class="fieldset-legend"><label for="venta-marca">Marca</label></legend>
+                        <select id="venta-marca" name="marca" class="select w-full">
+                            <option value="">Todas</option>
+                            @foreach (var marca in Model.Marcas)
+                            {
+                                <option value="@marca.Id">@marca.Nombre</option>
+                            }
+                        </select>
+                    </fieldset>
+                </form>
+            </div>
+            <div class="p-4 sm:p-5">
+                <p id="estado-catalogo" role="status" class="hidden rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-600"></p>
+                <button id="reintentar-catalogo" type="button" class="btn btn-sm mx-auto mt-3 hidden">Reintentar</button>
+                <div id="tarjetas-catalogo" aria-busy="true" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-3 sm:gap-4"></div>
+                <noscript><p class="text-sm text-slate-600">Habilita JavaScript para buscar productos y registrar ventas.</p></noscript>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 sm:px-5">
+                <p id="cuenta-catalogo" class="text-sm text-slate-600" aria-live="polite"></p>
+                <div class="flex items-center gap-2" aria-label="Páginas del catálogo">
+                    <button id="catalogo-anterior" type="button" class="btn btn-sm" aria-label="Página anterior" disabled>‹</button>
+                    <span id="pagina-catalogo" class="min-w-10 text-center text-sm tabular-nums text-slate-600">1 / 1</span>
+                    <button id="catalogo-siguiente" type="button" class="btn btn-sm" aria-label="Página siguiente" disabled>›</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="venta-actual" class="scroll-mt-4 rounded-2xl border border-slate-200 bg-white shadow-sm xl:sticky xl:top-5" aria-labelledby="titulo-venta-actual">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-200 p-4 sm:px-5">
+                <h2 id="titulo-venta-actual" class="flex items-center gap-2 text-xl font-semibold" tabindex="-1">
+                    <svg class="size-5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 10.5h11.5L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+                    Venta actual
+                </h2>
+                <span id="cuenta-venta" class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-800" aria-live="polite">0 líneas</span>
+            </div>
+            <form id="cobrar-venta" asp-action="Registrar" method="post" novalidate>
+                <div id="venta-vacia" class="px-4 py-7 text-center">
+                    <p class="font-medium text-slate-700">Tu venta está vacía</p>
+                    <p class="mt-1 text-sm text-slate-600">Agrega una presentación desde el catálogo.</p>
+                </div>
+                <div id="lineas-venta" class="divide-y divide-slate-100 xl:max-h-[max(9rem,calc(100dvh-40rem))] xl:overflow-y-auto"></div>
+                <div id="pago-venta" class="space-y-3 border-t border-slate-200 p-4 sm:p-5">
+                    <fieldset class="fieldset">
+                        <legend class="fieldset-legend"><label for="venta-medio">Medio de pago</label></legend>
+                        <select id="venta-medio" class="select w-full">
+                            <option value="efectivo">Efectivo</option>
+                            <option value="yape">Yape</option>
+                            <option value="plin">Plin</option>
+                        </select>
+                    </fieldset>
+                    <fieldset id="grupo-efectivo" class="fieldset">
+                        <legend class="fieldset-legend"><label for="venta-efectivo">Efectivo recibido (S/)</label></legend>
+                        <input id="venta-efectivo" type="text" inputmode="decimal" class="input w-full" placeholder="0.00" autocomplete="off" maxlength="19" aria-describedby="estado-efectivo" />
+                        <p id="estado-efectivo" role="status" class="text-sm text-rose-700"></p>
+                    </fieldset>
+                    <dl class="space-y-2 rounded-xl bg-slate-50 px-4 py-3 tabular-nums">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <dt class="font-medium text-slate-700">Total</dt>
+                            <dd id="venta-total" class="text-2xl font-semibold tracking-tight" aria-live="polite">S/ 0.00</dd>
+                        </div>
+                        <div id="grupo-vuelto" class="flex items-baseline justify-between gap-2 border-t border-slate-200 pt-2 text-sm text-slate-700">
+                            <dt>Vuelto</dt>
+                            <dd id="venta-vuelto" class="font-semibold text-emerald-800" aria-live="polite">—</dd>
+                        </div>
+                    </dl>
+                    <p id="error-venta" role="alert" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"></p>
+                    <button id="registrar-venta" type="submit" class="btn min-h-11 w-full border-indigo-700 bg-indigo-700 text-white hover:border-indigo-800 hover:bg-indigo-800" disabled>Registrar venta</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <div id="venta-movil" class="fixed inset-x-0 bottom-0 z-30 hidden border-t border-slate-200 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg xl:hidden">
+        <button id="ir-a-venta" type="button" class="btn mx-auto flex min-h-11 w-full max-w-lg justify-between border-indigo-700 bg-indigo-700 text-white">
+            <span>Ver venta <span id="cuenta-movil" class="ml-1"></span></span><span id="total-movil" class="tabular-nums"></span>
+        </button>
+    </div>
+
+    <dialog id="elegir-presentacion" class="modal modal-bottom sm:modal-middle" aria-labelledby="titulo-presentacion">
+        <div class="modal-box max-h-[90dvh] max-w-md">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 id="titulo-presentacion" class="text-xl font-semibold"></h2>
+                    <p id="marca-presentacion" class="mt-1 text-sm text-slate-600"></p>
+                </div>
+                <form method="dialog"><button class="btn btn-sm btn-square btn-ghost" aria-label="Cerrar selección">✕</button></form>
+            </div>
+            <form id="agregar-presentacion" class="mt-3 space-y-2" novalidate>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend"><label for="presentacion-variante">Variante</label></legend>
+                    <select id="presentacion-variante" class="select w-full"></select>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend"><label for="presentacion-unidad">Unidad de venta</label></legend>
+                    <select id="presentacion-unidad" class="select w-full" aria-describedby="stock-presentacion"></select>
+                    <p id="stock-presentacion" class="text-sm text-slate-600" aria-live="polite"></p>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend"><label for="presentacion-cantidad">Cantidad</label></legend>
+                    <input id="presentacion-cantidad" type="text" inputmode="decimal" value="1" class="input w-full" maxlength="19" aria-describedby="error-presentacion" />
+                    <p id="error-presentacion" role="status" class="text-sm text-rose-700"></p>
+                </fieldset>
+                <div class="flex items-center justify-between gap-3 rounded-xl bg-indigo-50 px-3 py-2 text-indigo-900">
+                    <div><p class="text-sm">Precio por presentación</p><p id="precio-presentacion" class="font-semibold"></p></div>
+                    <p id="subtotal-presentacion" class="text-lg font-semibold tabular-nums" aria-live="polite"></p>
+                </div>
+                <button id="confirmar-presentacion" class="btn mt-2 min-h-11 w-full border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800" type="submit">Agregar a la venta</button>
+            </form>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button aria-label="Cerrar selección" tabindex="-1">Cerrar</button></form>
+    </dialog>
+
+    <dialog id="tickets-recientes" class="modal modal-bottom sm:modal-middle" aria-labelledby="titulo-recientes">
+        <div class="modal-box max-w-md">
+            <div class="flex items-center justify-between gap-3">
+                <h2 id="titulo-recientes" class="text-xl font-semibold">Tickets recientes</h2>
+                <form method="dialog"><button class="btn btn-sm btn-square btn-ghost" aria-label="Cerrar tickets recientes">✕</button></form>
+            </div>
+            @if (Model.Recientes.Count == 0)
+            {
+                <p class="py-5 text-sm text-slate-600">Todavía no hay ventas registradas.</p>
+            }
+            <ul class="mt-3 divide-y divide-slate-200">
+                @foreach (var venta in Model.Recientes)
+                {
+                    <li>
+                        <a asp-action="Ticket" asp-route-id="@venta.Id" class="flex items-center justify-between gap-2 rounded-lg px-2 py-3 hover:bg-indigo-50">
+                            <span><span class="block font-semibold text-indigo-800">@venta.Numero</span><span class="text-sm text-slate-600">@venta.Fecha · @venta.MedioPago</span></span>
+                            <span class="font-medium tabular-nums">@venta.Total</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+            <a asp-action="Historial" class="btn mt-3 w-full">Ir al historial de ventas</a>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button aria-label="Cerrar tickets recientes" tabindex="-1">Cerrar</button></form>
+    </dialog>
+
+    <template id="plantilla-producto">
+        <button type="button" class="group flex h-full min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-2.5 text-left transition hover:border-indigo-400 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-indigo-600 sm:p-3">
+            <div class="relative grid h-20 w-full place-items-center overflow-hidden rounded-lg bg-indigo-50 text-indigo-600 sm:h-24">
+                <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Zm-9 4.5 9 4.5 9-4.5M12 12v9M7.5 5.3l9 4.4"/></svg>
+                <img class="absolute inset-0 hidden size-full bg-white object-cover" loading="lazy" alt="" />
+            </div>
+            <span data-nombre class="mt-2 break-words font-medium leading-tight"></span>
+            <span data-marca class="mt-1 break-words text-xs text-slate-600"></span>
+            <span class="mt-auto flex w-full items-end justify-between gap-1 pt-3">
+                <span data-precio class="text-sm font-semibold text-indigo-800"></span>
+                <span data-agregar class="grid size-7 shrink-0 place-items-center rounded-md bg-indigo-50 text-lg leading-none text-indigo-700 group-hover:bg-indigo-100" aria-hidden="true">+</span>
+            </span>
+        </button>
+    </template>
+
+    <template id="plantilla-linea">
+        <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 p-4 sm:px-5">
+            <div class="min-w-0">
+                <p data-producto class="break-words font-medium"></p>
+                <p data-descripcion class="break-words text-xs text-slate-600"></p>
+            </div>
+            <button data-quitar type="button" class="btn btn-sm btn-square btn-ghost text-slate-600 hover:text-rose-700">✕</button>
+            <fieldset class="fieldset p-0">
+                <legend class="fieldset-legend py-0 pb-1"><label>Cantidad<span data-etiqueta-linea class="sr-only"></span></label></legend>
+                <div class="join">
+                    <button data-disminuir type="button" class="btn btn-sm join-item" aria-label="Disminuir cantidad">−</button>
+                    <input data-cantidad type="text" inputmode="decimal" class="input input-sm join-item w-20 text-center tabular-nums" maxlength="19" />
+                    <button data-aumentar type="button" class="btn btn-sm join-item" aria-label="Aumentar cantidad">+</button>
+                </div>
+                <p data-error-linea role="status" class="text-sm text-rose-700"></p>
+            </fieldset>
+            <p data-subtotal class="self-center text-right font-semibold tabular-nums"></p>
+        </div>
+    </template>
+</div>
+
+@section Scripts {
+    <script src="~/js/punto-venta.js" asp-append-version="true" defer></script>
+}

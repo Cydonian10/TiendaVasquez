@@ -1,0 +1,48 @@
+@model TiendaVasquez.Presentation.Models.TicketVentaViewModel
+@{
+    ViewData["Title"] = $"Ticket {Model.Venta.Numero}";
+}
+
+<div class="mx-auto max-w-2xl space-y-4">
+    <div class="flex flex-wrap gap-2 print:hidden">
+        <a asp-action="Index" class="btn border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800">+ Nueva venta</a>
+        <a asp-action="Historial" asp-route-fecha="@Context.Request.Query["fecha"]" asp-route-pagina="@Context.Request.Query["pagina"]" class="btn">Historial</a>
+        <a asp-action="DescargarTicket" asp-route-id="@Model.Venta.Id" class="btn">Descargar PDF</a>
+        <button data-imprimir-ticket type="button" class="btn">Imprimir</button>
+    </div>
+
+    <article id="ticket-venta" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm print:rounded-none print:border-none print:shadow-none">
+        <header class="border-b border-dashed border-slate-300 px-4 py-5 text-center sm:px-6">
+            <p class="text-sm font-medium text-indigo-800">Tienda Vasquez</p>
+            <h1 class="mt-1 text-2xl font-semibold sm:text-3xl">Ticket @Model.Venta.Numero</h1>
+            <p class="mt-1 text-sm text-slate-600">@Model.Venta.Fecha</p>
+        </header>
+        <dl class="grid grid-cols-2 gap-3 border-b border-slate-200 p-4 text-sm sm:px-6">
+            <div><dt class="text-slate-600">Atendió</dt><dd class="break-words font-medium">@Model.Vendedor</dd></div>
+            <div><dt class="text-slate-600">Medio de pago</dt><dd class="font-medium">@Model.Venta.MedioPago</dd></div>
+        </dl>
+        <ul class="divide-y divide-slate-100" aria-label="Detalle de la venta">
+            @foreach (var linea in Model.Detalles)
+            {
+                <li class="grid break-inside-avoid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-4 py-3 sm:px-6">
+                    <p class="break-words font-medium">@linea.Producto</p>
+                    <p class="row-span-3 self-center text-right font-semibold tabular-nums">@linea.Subtotal</p>
+                    <p class="break-words text-xs text-slate-600">@(string.IsNullOrEmpty(linea.Variante) ? linea.Sku : $"{linea.Variante} · {linea.Sku}")</p>
+                    <p class="text-sm text-slate-600">@linea.Cantidad × @linea.Unidad · @linea.PrecioUnitario</p>
+                </li>
+            }
+        </ul>
+        <dl class="space-y-1 border-t border-dashed border-slate-300 bg-slate-50 px-4 py-4 tabular-nums sm:px-6 print:bg-white">
+            <div class="flex items-center justify-between gap-3 text-xl font-semibold"><dt>Total</dt><dd>@Model.Venta.Total</dd></div>
+            @if (Model.EfectivoRecibido is not null)
+            {
+                <div class="flex justify-between gap-3 text-sm"><dt>Efectivo recibido</dt><dd>@Model.EfectivoRecibido</dd></div>
+                <div class="flex justify-between gap-3 text-sm font-medium"><dt>Vuelto</dt><dd>@Model.Vuelto</dd></div>
+            }
+        </dl>
+    </article>
+</div>
+
+@section Scripts {
+    <script src="~/js/ticket-venta.js" asp-append-version="true" defer></script>
+}
