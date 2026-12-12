@@ -1,3 +1,4 @@
+using TiendaVasquez.Domain.DTOs.Productos;
 using Microsoft.EntityFrameworkCore;
 using TiendaVasquez.Domain.Entities;
 using TiendaVasquez.Domain.Repository;

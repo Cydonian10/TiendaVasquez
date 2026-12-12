@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using TiendaVasquez.Domain.DTOs.UnidadesMedida;
 using TiendaVasquez.Domain.UseCases.UnidadesMedida;
 using TiendaVasquez.Presentation.Models;
@@ -30,14 +29,10 @@ public class UnidadesMedidaController(ListarUnidadesMedida listar, ObtenerUnidad
     public async Task<IActionResult> Guardar(CatalogoFormulario modelo, CancellationToken ct)
     {
         if (!ModelState.IsValid) return Formulario(modelo);
-        try
-        {
-            var resultado = await guardar.Ejecutar(modelo.Id, modelo.Nombre, modelo.Abreviacion, ct);
-            if (!resultado.Encontrado) return NotFound();
-            foreach (var error in resultado.Errores) ModelState.AddModelError(error.Campo, error.Mensaje);
-            if (!ModelState.IsValid) return Formulario(modelo);
-        }
-        catch (DbUpdateException) { ModelState.AddModelError("", "No se pudo guardar. Inténtalo nuevamente."); return Formulario(modelo); }
+        var resultado = await guardar.Ejecutar(modelo.Id, modelo.Nombre, modelo.Abreviacion, ct);
+        if (!resultado.Encontrado) return NotFound();
+        foreach (var error in resultado.Errores) ModelState.AddModelError(error.Campo, error.Mensaje);
+        if (!ModelState.IsValid) return Formulario(modelo);
         TempData["Mensaje"] = "Registro guardado correctamente.";
         return RedirectToAction(nameof(Index), new { pagina = modelo.Pagina, buscar = modelo.Buscar });
     }

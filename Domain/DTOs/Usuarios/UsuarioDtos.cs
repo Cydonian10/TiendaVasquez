@@ -1,6 +1,6 @@
-namespace TiendaVasquez.Domain.UseCases.Usuarios;
+namespace TiendaVasquez.Domain.DTOs.Usuarios;
 
-public record DatosUsuario(
+public record DatosUsuarioDto(
     string Nombre,
     string ApellidoPaterno,
     string ApellidoMaterno,
@@ -11,7 +11,7 @@ public record DatosUsuario(
     string Rol
 );
 
-public record UsuarioDetalle(
+public record UsuarioDetalleDto(
     string Id,
     string Nombre,
     string ApellidoPaterno,
@@ -22,7 +22,7 @@ public record UsuarioDetalle(
     string Rol
 );
 
-public record UsuarioResumen(
+public record UsuarioResumenDto(
     string Id,
     string Email,
     string Nombre,
@@ -31,19 +31,19 @@ public record UsuarioResumen(
     bool Activo
 );
 
-public record ResultadoListadoUsuarios(
-    List<UsuarioResumen> Usuarios,
+public record ResultadoListadoUsuariosDto(
+    List<UsuarioResumenDto> Usuarios,
     int Pagina,
     int TotalPaginas,
     string? Buscar,
     string? Rol
 );
 
-public record ErrorUsuario(string Campo, string Mensaje);
+public record ErrorUsuarioDto(string Campo, string Mensaje);
 
-public record ResultadoUsuario(bool Encontrado, IReadOnlyList<ErrorUsuario> Errores)
+public record ResultadoUsuarioDto(bool Encontrado, IReadOnlyList<ErrorUsuarioDto> Errores)
 {
-    public static ResultadoUsuario Exito() => new(true, []);
+    public static ResultadoUsuarioDto Exito() => new(true, []);
 
-    public static ResultadoUsuario NoEncontrado() => new(false, []);
+    public static ResultadoUsuarioDto NoEncontrado() => new(false, []);
 }

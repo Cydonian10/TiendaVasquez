@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using TiendaVasquez.Domain.DTOs.Usuarios;
 using TiendaVasquez.Domain.Entities;
+using TiendaVasquez.Domain.Mappers;
 using TiendaVasquez.Domain.Repository;
-using TiendaVasquez.Domain.UseCases.Usuarios;
 using TiendaVasquez.Infrastructure.Persistence;
 
 namespace TiendaVasquez.Infrastructure.Repositories;
@@ -10,7 +11,7 @@ namespace TiendaVasquez.Infrastructure.Repositories;
 public class UsuarioRepository(ApplicationDbContext db, UserManager<IdentityUser> users)
     : IUsuarioRepository
 {
-    public async Task<ResultadoListadoUsuarios> ListarAsync(
+    public async Task<ResultadoListadoUsuariosDto> ListarAsync(
         string? buscar,
         string? rol,
         int pagina,
@@ -58,40 +59,28 @@ public class UsuarioRepository(ApplicationDbContext db, UserManager<IdentityUser
             .UsuariosDesactivados.Where(x => ids.Contains(x.UsuarioId))
             .Select(x => x.UsuarioId)
             .ToListAsync(ct);
-        var rows = new List<UsuarioResumen>();
+        var rows = new List<UsuarioResumenDto>();
         foreach (var x in entries)
             rows.Add(
-                new(
+                UsuarioDtoMapper.AResumen(
                     x.u.Id,
-                    x.u.Email ?? "",
-                    x.p == null
-                        ? "Sin datos de persona"
-                        : $"{x.p.Nombre} {x.p.ApellidoPaterno} {x.p.ApellidoMaterno}",
-                    x.p?.Dni ?? "—",
-                    string.Join(", ", await users.GetRolesAsync(x.u)),
+                    x.u.Email,
+                    x.p,
+                    await users.GetRolesAsync(x.u),
                     !inactivos.Contains(x.u.Id)
                 )
             );
         return new(rows, pagina, pages, buscar, rol);
     }
 
-    public async Task<UsuarioDetalle?> ObtenerAsync(string id, CancellationToken ct)
+    public async Task<UsuarioDetalleDto?> ObtenerAsync(string id, CancellationToken ct)
     {
         var user = await users.FindByIdAsync(id);
         if (user is null)
             return null;
         var p = await db.Personas.SingleOrDefaultAsync(p => p.UsuarioId == id, ct);
         var roles = await users.GetRolesAsync(user);
-        return new(
-            id,
-            p?.Nombre ?? "",
-            p?.ApellidoPaterno ?? "",
-            p?.ApellidoMaterno ?? "",
-            p?.FechaNacimiento,
-            p?.Dni ?? "",
-            user.Email ?? "",
-            roles.Contains("ADMIN") ? "ADMIN" : "CLIENTE"
-        );
+        return UsuarioDtoMapper.ADetalle(id, user.Email, p, roles);
     }
 
     public Task<bool> ExisteDniAsync(string dni, string? excluirId, CancellationToken ct) =>
@@ -100,24 +89,24 @@ public class UsuarioRepository(ApplicationDbContext db, UserManager<IdentityUser
     public async Task<bool> EstaActivoAsync(string id, CancellationToken ct) =>
         !await db.UsuariosDesactivados.AnyAsync(x => x.UsuarioId == id, ct);
 
-    public async Task<ResultadoUsuario> CambiarEstadoAsync(
+    public async Task<ResultadoUsuarioDto> CambiarEstadoAsync(
         string id,
         bool activo,
         CancellationToken ct
     )
     {
         if (await users.FindByIdAsync(id) is null)
-            return ResultadoUsuario.NoEncontrado();
+            return ResultadoUsuarioDto.NoEncontrado();
         var desactivado = await db.UsuariosDesactivados.FindAsync([id], ct);
         if (activo && desactivado is not null)
             db.UsuariosDesactivados.Remove(desactivado);
         if (!activo && desactivado is null)
             db.UsuariosDesactivados.Add(new UsuarioDesactivado { UsuarioId = id });
         await db.SaveChangesAsync(ct);
-        return ResultadoUsuario.Exito();
+        return ResultadoUsuarioDto.Exito();
     }
 
-    public async Task<ResultadoUsuario> CrearAsync(DatosUsuario datos, CancellationToken ct)
+    public async Task<ResultadoUsuarioDto> CrearAsync(DatosUsuarioDto datos, CancellationToken ct)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         var user = new IdentityUser { UserName = datos.Email.Trim(), Email = datos.Email.Trim() };
@@ -132,18 +121,18 @@ public class UsuarioRepository(ApplicationDbContext db, UserManager<IdentityUser
         db.Personas.Add(persona);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
-        return ResultadoUsuario.Exito();
+        return ResultadoUsuarioDto.Exito();
     }
 
-    public async Task<ResultadoUsuario> ActualizarAsync(
+    public async Task<ResultadoUsuarioDto> ActualizarAsync(
         string id,
-        DatosUsuario datos,
+        DatosUsuarioDto datos,
         CancellationToken ct
     )
     {
         var user = await users.FindByIdAsync(id);
         if (user is null)
-            return ResultadoUsuario.NoEncontrado();
+            return ResultadoUsuarioDto.NoEncontrado();
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         user.Email = datos.Email.Trim();
         user.UserName = datos.Email.Trim();
@@ -176,49 +165,49 @@ public class UsuarioRepository(ApplicationDbContext db, UserManager<IdentityUser
         Asignar(persona, datos);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
-        return ResultadoUsuario.Exito();
+        return ResultadoUsuarioDto.Exito();
     }
 
-    private static ResultadoUsuario Errores(IdentityResult result) =>
+    private static ResultadoUsuarioDto Errores(IdentityResult result) =>
         new(
             true,
             result
                 .Errors.Select(e =>
                     e.Code switch
                     {
-                        "DuplicateEmail" or "DuplicateUserName" => new ErrorUsuario(
+                        "DuplicateEmail" or "DuplicateUserName" => new ErrorUsuarioDto(
                             "Email",
                             "Este correo electrónico ya está registrado."
                         ),
-                        "InvalidEmail" or "InvalidUserName" => new ErrorUsuario(
+                        "InvalidEmail" or "InvalidUserName" => new ErrorUsuarioDto(
                             "Email",
                             "Escribe un correo electrónico válido."
                         ),
-                        "PasswordTooShort" => new ErrorUsuario(
+                        "PasswordTooShort" => new ErrorUsuarioDto(
                             "Password",
                             "La contraseña es demasiado corta."
                         ),
-                        "PasswordRequiresNonAlphanumeric" => new ErrorUsuario(
+                        "PasswordRequiresNonAlphanumeric" => new ErrorUsuarioDto(
                             "Password",
                             "La contraseña debe incluir un carácter especial."
                         ),
-                        "PasswordRequiresDigit" => new ErrorUsuario(
+                        "PasswordRequiresDigit" => new ErrorUsuarioDto(
                             "Password",
                             "La contraseña debe incluir un número."
                         ),
-                        "PasswordRequiresLower" => new ErrorUsuario(
+                        "PasswordRequiresLower" => new ErrorUsuarioDto(
                             "Password",
                             "La contraseña debe incluir una letra minúscula."
                         ),
-                        "PasswordRequiresUpper" => new ErrorUsuario(
+                        "PasswordRequiresUpper" => new ErrorUsuarioDto(
                             "Password",
                             "La contraseña debe incluir una letra mayúscula."
                         ),
-                        "PasswordRequiresUniqueChars" => new ErrorUsuario(
+                        "PasswordRequiresUniqueChars" => new ErrorUsuarioDto(
                             "Password",
                             "La contraseña debe incluir más caracteres diferentes."
                         ),
-                        _ => new ErrorUsuario(
+                        _ => new ErrorUsuarioDto(
                             "",
                             "No se pudo guardar la cuenta. Inténtalo de nuevo."
                         ),
@@ -228,7 +217,7 @@ public class UsuarioRepository(ApplicationDbContext db, UserManager<IdentityUser
                 .ToList()
         );
 
-    private static void Asignar(Persona p, DatosUsuario d)
+    private static void Asignar(Persona p, DatosUsuarioDto d)
     {
         p.Nombre = d.Nombre.Trim();
         p.ApellidoPaterno = d.ApellidoPaterno.Trim();

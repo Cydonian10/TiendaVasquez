@@ -1,17 +1,15 @@
 using TiendaVasquez.Domain.Common;
-using TiendaVasquez.Domain.Entities;
+using TiendaVasquez.Domain.DTOs.Productos;
+using TiendaVasquez.Domain.Mappers;
 using TiendaVasquez.Domain.Repository;
 
 namespace TiendaVasquez.Domain.UseCases.Productos;
-
-public record ResultadoListadoProductos(
-    IReadOnlyList<Producto> Productos, string? Buscar, int Pagina, int TotalPaginas, int TotalProductos);
 
 public class ListarProductos(IProductoRepository repositorio) : ICasoDeUso
 {
     private const int TamanoPagina = 10;
 
-    public async Task<ResultadoListadoProductos> Ejecutar(string? buscar, int pagina, CancellationToken ct)
+    public async Task<ListadoProductosDto> Ejecutar(string? buscar, int pagina, CancellationToken ct)
     {
         buscar = string.IsNullOrWhiteSpace(buscar) ? null : buscar.Trim();
         pagina = Math.Clamp(pagina, 1, int.MaxValue / TamanoPagina);
@@ -24,6 +22,6 @@ public class ListarProductos(IProductoRepository repositorio) : ICasoDeUso
             totalPaginas = Math.Max(1, (int)Math.Ceiling(total / (double)TamanoPagina));
         }
 
-        return new(productos, buscar, pagina, totalPaginas, total);
+        return new(productos.Select(ProductoDtoMapper.AListado).ToList(), buscar, pagina, totalPaginas, total);
     }
 }

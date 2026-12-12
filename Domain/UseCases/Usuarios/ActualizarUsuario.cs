@@ -1,19 +1,20 @@
 using TiendaVasquez.Domain.Common;
+using TiendaVasquez.Domain.DTOs.Usuarios;
 using TiendaVasquez.Domain.Repository;
 
 namespace TiendaVasquez.Domain.UseCases.Usuarios;
 
 public class ActualizarUsuario(IUsuarioRepository repositorio) : ICasoDeUso
 {
-    public async Task<ResultadoUsuario> Ejecutar(
+    public async Task<ResultadoUsuarioDto> Ejecutar(
         string id,
         string? usuarioActual,
-        DatosUsuario datos,
+        DatosUsuarioDto datos,
         CancellationToken ct
     )
     {
         if (await repositorio.ObtenerAsync(id, ct) is null)
-            return ResultadoUsuario.NoEncontrado();
+            return ResultadoUsuarioDto.NoEncontrado();
         var errores = await ValidacionUsuario.Validar(datos, repositorio, id, ct);
         if (id == usuarioActual && datos.Rol != "ADMIN")
             errores.Add(new("Rol", "No puedes quitar tu propio rol de administrador."));

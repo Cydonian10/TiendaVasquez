@@ -1,6 +1,7 @@
+@model TiendaVasquez.Presentation.Models.ProductoFormularioViewModel
 @using System.Text.Json
 @{
-    var editando = ViewBag.EditarId != null;
+    var editando = Model.Id.HasValue;
     ViewData["Title"] = editando ? "Editar producto" : "Nuevo producto";
 }
 <partial name="_Iconos" />
@@ -8,8 +9,8 @@
     <h1 class="flex items-center gap-3 text-2xl font-semibold"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-producto" /></svg> @ViewData["Title"]</h1>
     <p class="mt-1 text-slate-500">Define los datos del producto y cómo se mide.</p>
     <div asp-validation-summary="All" class="mt-4 text-red-700" role="alert"></div>
-    <form asp-action="@(editando ? "Editar" : "Crear")" asp-route-id="@ViewBag.EditarId" method="post" id="producto-form" novalidate class="mt-6 space-y-6">
-        <input type="hidden" name="datos" id="datos" value="@ViewBag.Datos" />
+    <form asp-action="@(editando ? "Editar" : "Crear")" asp-route-id="@Model.Id" method="post" id="producto-form" novalidate class="mt-6 space-y-6">
+        <input type="hidden" name="datos" id="datos" value="@Model.Datos" />
         <nav class="flex gap-1 border-b border-slate-200" role="tablist" aria-label="Secciones del producto">
             <button type="button" id="tab-datos" role="tab" aria-selected="true" aria-controls="panel-datos" class="tab-producto px-4 py-3 font-semibold border-b-2 border-indigo-600 text-indigo-700"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-producto" /></svg> Datos del producto</button>
             <button type="button" id="tab-variantes" role="tab" aria-selected="false" aria-controls="panel-variantes" tabindex="-1" class="tab-producto px-4 py-3 font-semibold border-b-2 border-transparent text-slate-500"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-variantes" /></svg> Variantes <span class="text-xs font-normal">Opcional</span></button>
@@ -17,12 +18,12 @@
         <div id="panel-datos" role="tabpanel" aria-labelledby="tab-datos">
         <div class="grid gap-4 sm:grid-cols-2">
             <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="nombre">Nombre</label></legend><input id="nombre" class="input validator w-full" required maxlength="150" placeholder="Ej. Tornillo galvanizado" /><p id="nombre-error" class="validator-hint hidden"></p></fieldset>
-            <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="marca">Marca</label></legend><input data-buscador id="marca" list="marcas" class="input validator w-full" required maxlength="150" placeholder="Buscar o crear una marca" autocomplete="off" /><p id="marca-error" class="validator-hint hidden"></p><datalist id="marcas">@foreach (var x in ViewBag.Marcas) { <option value="@x"></option> }</datalist></fieldset>
-            <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="categoria">Categoría</label></legend><input data-buscador id="categoria" list="categorias" class="input validator w-full" maxlength="150" placeholder="Buscar o crear una categoría" autocomplete="off" /><p id="categoria-error" class="validator-hint hidden"></p><datalist id="categorias">@foreach (var x in ViewBag.Categorias) { <option value="@x"></option> }</datalist><span class="label">Opcional</span></fieldset>
+            <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="marca">Marca</label></legend><input data-buscador id="marca" list="marcas" class="input validator w-full" required maxlength="150" placeholder="Buscar o crear una marca" autocomplete="off" /><p id="marca-error" class="validator-hint hidden"></p><datalist id="marcas">@foreach (var x in Model.Marcas) { <option value="@x"></option> }</datalist></fieldset>
+            <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="categoria">Categoría</label></legend><input data-buscador id="categoria" list="categorias" class="input validator w-full" maxlength="150" placeholder="Buscar o crear una categoría" autocomplete="off" /><p id="categoria-error" class="validator-hint hidden"></p><datalist id="categorias">@foreach (var x in Model.Categorias) { <option value="@x"></option> }</datalist><span class="label">Opcional</span></fieldset>
             <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="principal">Unidad principal</label></legend>
                 <select id="principal" class="select validator w-full" required><option value="">
                     Seleccionar unidad
-                    </option>@foreach (var x in ViewBag.Unidades) { <option value="@x.Id">@x.Nombre</option> }
+                    </option>@foreach (var x in Model.Unidades) { <option value="@x.Id">@x.Nombre</option> }
                 </select>
                 <p id="principal-error" class="validator-hint hidden"></p>
             </fieldset>
@@ -38,12 +39,12 @@
             <button id="agregar-unidad" type="button" class="btn btn-sm mt-4 border-0 bg-indigo-50 text-indigo-700 hover:bg-indigo-100"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-agregar" /></svg> Agregar unidad secundaria</button>
         </section>
         </div>
-        <section id="panel-variantes" role="tabpanel" aria-labelledby="tab-variantes" hidden class="pt-1"><h2 class="font-semibold"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-variantes" /></svg> Variantes <span class="font-normal text-sm text-slate-500">Opcional</span></h2><p class="text-sm text-slate-500">Agrega atributos como color o talla y sus valores para generar combinaciones.</p><div id="atributos" class="space-y-3 mt-3"></div><datalist id="atributos-lista">@foreach (var x in ViewBag.Atributos) { <option value="@x.Nombre"></option> }</datalist><button id="agregar-atributo" type="button" class="btn btn-sm mt-3 border-0 bg-indigo-50 text-indigo-700 hover:bg-indigo-100"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-agregar" /></svg> Agregar atributo</button> <button id="generar" type="button" aria-describedby="aviso" class="btn btn-sm mt-3 border-0 bg-indigo-50 text-indigo-700 hover:bg-indigo-100"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-variantes" /></svg> Generar variantes</button><p id="aviso" role="status" class="text-sm text-red-700 mt-2"></p><div id="variantes" class="mt-3 space-y-2"></div></section>
+        <section id="panel-variantes" role="tabpanel" aria-labelledby="tab-variantes" hidden class="pt-1"><h2 class="font-semibold"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-variantes" /></svg> Variantes <span class="font-normal text-sm text-slate-500">Opcional</span></h2><p class="text-sm text-slate-500">Agrega atributos como color o talla y sus valores para generar combinaciones.</p><div id="atributos" class="space-y-3 mt-3"></div><datalist id="atributos-lista">@foreach (var x in Model.Atributos) { <option value="@x.Nombre"></option> }</datalist><button id="agregar-atributo" type="button" class="btn btn-sm mt-3 border-0 bg-indigo-50 text-indigo-700 hover:bg-indigo-100"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-agregar" /></svg> Agregar atributo</button> <button id="generar" type="button" aria-describedby="aviso" class="btn btn-sm mt-3 border-0 bg-indigo-50 text-indigo-700 hover:bg-indigo-100"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-variantes" /></svg> Generar variantes</button><p id="aviso" role="status" class="text-sm text-red-700 mt-2"></p><div id="variantes" class="mt-3 space-y-2"></div></section>
         <div class="flex flex-wrap justify-between gap-2 pt-2"><a asp-action="Index" class="btn btn-ghost"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-volver" /></svg> Cancelar</a><div class="flex gap-2"><button type="button" id="siguiente" class="btn btn-outline"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-siguiente" /></svg> Continuar a variantes</button><button class="btn bg-indigo-600 text-white" type="submit"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-guardar" /></svg> Guardar producto</button></div></div>
     </form>
 </div>
-<script id="error-campo" type="application/json">@Html.Raw(JsonSerializer.Serialize(new { campo = (string?)ViewBag.ErrorCampo, mensaje = (string?)ViewBag.ErrorMensaje }))</script>
-<script id="catalogo-atributos" type="application/json">@Html.Raw(JsonSerializer.Serialize((object)ViewBag.Atributos))</script>
-<script id="catalogo-valores" type="application/json">@Html.Raw(JsonSerializer.Serialize((object)ViewBag.Valores))</script>
+<script id="error-campo" type="application/json">@Html.Raw(JsonSerializer.Serialize(new { campo = Model.Error?.Campo, mensaje = Model.Error?.Mensaje }))</script>
+<script id="catalogo-atributos" type="application/json">@Html.Raw(JsonSerializer.Serialize(Model.Atributos))</script>
+<script id="catalogo-valores" type="application/json">@Html.Raw(JsonSerializer.Serialize(Model.Valores))</script>
 <script src="~/js/validacion-formulario.js" asp-append-version="true"></script>
 <script src="~/js/producto-crear.js" asp-append-version="true"></script>

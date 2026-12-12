@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TiendaVasquez.Domain.DTOs.Usuarios;
 using TiendaVasquez.Domain.UseCases.Usuarios;
 using TiendaVasquez.Models;
 using TiendaVasquez.Presentation.Mappers;
@@ -127,7 +128,7 @@ public class UsuariosController(
         }
     }
 
-    private void AgregarErrores(ResultadoUsuario resultado)
+    private void AgregarErrores(ResultadoUsuarioDto resultado)
     {
         foreach (var error in resultado.Errores)
             ModelState.AddModelError(error.Campo, error.Mensaje);

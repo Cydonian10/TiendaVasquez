@@ -1,108 +1,72 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using TiendaVasquez.Domain.DTOs.Productos;
 using TiendaVasquez.Domain.UseCases.Productos;
-using TiendaVasquez.Infrastructure.Persistence;
-using TiendaVasquez.Infrastructure.Repositories;
+using TiendaVasquez.Presentation.Mappers;
 using TiendaVasquez.Presentation.Models;
 
 namespace TiendaVasquez.Controllers;
 
 [Authorize(Roles = "ADMIN")]
-public class ProductosController(ListarProductos listar, ApplicationDbContext db, CrearProductoService crear) : Controller
+public class ProductosController(
+    ListarProductos listar,
+    ObtenerProducto obtener,
+    ObtenerCatalogosProducto catalogos,
+    GuardarProducto guardar,
+    EliminarProducto eliminar
+) : Controller
 {
+    private static readonly JsonSerializerOptions JsonFormulario = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+    };
+
     public async Task<IActionResult> Index(string? buscar, int pagina = 1, CancellationToken ct = default) =>
-        View(ProductosListadoViewModel.Crear(await listar.Ejecutar(buscar, pagina, ct)));
+        View(ProductoMapper.AListado(await listar.Ejecutar(buscar, pagina, ct)));
 
     [HttpGet]
-    public async Task<IActionResult> Crear(CancellationToken ct) => await Formulario(null, ct);
+    public Task<IActionResult> Crear(CancellationToken ct) => Formulario(null, null, null, ct);
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Crear(string? datos, CancellationToken ct)
-    {
-        try
-        {
-            var modelo = JsonSerializer.Deserialize<ProductoCrearModel>(datos ?? "", new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-            if (modelo is null) throw new ArgumentException("Completa los datos del producto.");
-            await crear.CrearAsync(modelo, ct);
-            return RedirectToAction(nameof(Index));
-        }
-        catch (JsonException) { ModelState.AddModelError("", "Los datos del formulario no son válidos."); }
-        catch (CampoProductoException ex) { ViewBag.ErrorCampo = ex.Campo; ViewBag.ErrorMensaje = ex.Message; }
-        catch (ArgumentException ex) { ModelState.AddModelError("", ex.Message); }
-        catch (DbUpdateException) { ModelState.AddModelError("", "No se pudo guardar el producto. Revisa los datos e inténtalo de nuevo."); }
-        return await Formulario(datos, ct);
-    }
+    public Task<IActionResult> Crear(string? datos, CancellationToken ct) => Guardar(null, datos, ct);
 
     [HttpGet]
     public async Task<IActionResult> Editar(Guid id, CancellationToken ct)
     {
-        var producto = await db.Productos.AsNoTracking().Include(x => x.Marca)
-            .Include(x => x.Categorias).ThenInclude(x => x.Categoria)
-            .Include(x => x.UnidadesMedida)
-            .Include(x => x.Variantes).ThenInclude(x => x.Atributos).ThenInclude(x => x.Atributo)
-            .Include(x => x.Variantes).ThenInclude(x => x.Atributos).ThenInclude(x => x.ValorAtributo)
-            .AsSplitQuery().SingleOrDefaultAsync(x => x.Id == id, ct);
-        if (producto is null) return NotFound();
-        var modelo = new ProductoCrearModel {
-            Nombre = producto.Nombre, Marca = producto.Marca.Nombre,
-            Categoria = producto.Categorias.OrderBy(x => x.Categoria.Nombre).Select(x => x.Categoria.Nombre).FirstOrDefault(),
-            Descripcion = producto.Descripcion,
-            UnidadPrincipal = producto.UnidadesMedida.FirstOrDefault(x => x.EsPrincipal)?.UnidadMedidaId ?? Guid.Empty,
-            Unidades = producto.UnidadesMedida.Where(x => !x.EsPrincipal).Select(x => new UnidadCrearModel { Id = x.UnidadMedidaId, Factor = x.FactorConversion }).ToList(),
-            Variantes = producto.Variantes.Select(x => new VarianteCrearModel { Id = x.Id, Precio = x.Precio, Stock = x.Stock,
-                Atributos = x.Atributos.Select(a => new AtributoCrearModel { Nombre = a.Atributo.Nombre, Valor = a.ValorAtributo.Valor }).ToList() }).ToList()
-        };
-        ViewBag.EditarId = id;
-        return await Formulario(JsonSerializer.Serialize(modelo, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }), ct);
+        var producto = await obtener.Ejecutar(id, ct);
+        if (producto is null)
+            return NotFound();
+
+        var datos = JsonSerializer.Serialize(ProductoMapper.AModelo(producto), JsonFormulario);
+        return await Formulario(id, datos, null, ct);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Editar(Guid id, string? datos, CancellationToken ct)
     {
-        if (!await db.Productos.AnyAsync(x => x.Id == id, ct)) return NotFound();
-        try {
-            var modelo = JsonSerializer.Deserialize<ProductoCrearModel>(datos ?? "", new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-            if (modelo is null) throw new ArgumentException("Completa los datos del producto.");
-            await crear.CrearAsync(modelo, ct, id);
-            return RedirectToAction(nameof(Index));
-        }
-        catch (KeyNotFoundException) { return NotFound(); }
-        catch (JsonException) { ModelState.AddModelError("", "Los datos del formulario no son válidos."); }
-        catch (CampoProductoException ex) { ViewBag.ErrorCampo = ex.Campo; ViewBag.ErrorMensaje = ex.Message; }
-        catch (ArgumentException ex) { ModelState.AddModelError("", ex.Message); }
-        catch (DbUpdateException) { ModelState.AddModelError("", "No se pudo guardar el producto. Revisa los datos e inténtalo de nuevo."); }
-        ViewBag.EditarId = id;
-        return await Formulario(datos, ct);
+        if (!await obtener.Existe(id, ct))
+            return NotFound();
+
+        return await Guardar(id, datos, ct);
     }
 
     [HttpGet]
     public async Task<IActionResult> Eliminar(Guid id, string? buscar, int pagina = 1, CancellationToken ct = default)
     {
-        var producto = await db.Productos.AsNoTracking()
-            .Where(x => x.Id == id)
-            .Select(x => new ProductoEliminarViewModel(x.Id, x.Nombre, x.Variantes.Count, buscar, pagina))
-            .SingleOrDefaultAsync(ct);
-        return producto is null ? NotFound() : View(producto);
+        var producto = await eliminar.Obtener(id, ct);
+        return producto is null ? NotFound() : View(ProductoMapper.AConfirmacion(producto, buscar, pagina));
     }
 
     [HttpPost, ActionName("Eliminar"), ValidateAntiForgeryToken]
     public async Task<IActionResult> ConfirmarEliminar(Guid id, string? buscar, int pagina = 1, CancellationToken ct = default)
     {
-        var producto = await db.Productos.SingleOrDefaultAsync(x => x.Id == id, ct);
-        if (producto is null) return NotFound();
-
-        db.Productos.Remove(producto);
-        try
-        {
-            await db.SaveChangesAsync(ct);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
+        var resultado = await eliminar.Ejecutar(id, ct);
+        if (resultado == ResultadoEliminarProducto.NoEncontrado)
             return NotFound();
-        }
-        catch (DbUpdateException)
+
+        if (resultado == ResultadoEliminarProducto.Error)
         {
             TempData["Mensaje"] = "No se pudo eliminar el producto. Inténtalo de nuevo.";
             TempData["TipoMensaje"] = "error";
@@ -113,14 +77,51 @@ public class ProductosController(ListarProductos listar, ApplicationDbContext db
         return RedirectToAction(nameof(Index), new { buscar, pagina });
     }
 
-    private async Task<IActionResult> Formulario(string? datos, CancellationToken ct)
+    private async Task<IActionResult> Guardar(Guid? id, string? datos, CancellationToken ct)
     {
-        ViewBag.Datos = datos ?? "";
-        ViewBag.Marcas = await db.Marcas.AsNoTracking().OrderBy(x => x.Nombre).Select(x => x.Nombre).ToListAsync(ct);
-        ViewBag.Categorias = await db.Categorias.AsNoTracking().OrderBy(x => x.Nombre).Select(x => x.Nombre).ToListAsync(ct);
-        ViewBag.Unidades = await db.UnidadesMedida.AsNoTracking().OrderBy(x => x.Nombre).ToListAsync(ct);
-        ViewBag.Atributos = await db.Atributos.AsNoTracking().OrderBy(x => x.Nombre).Select(x => new { x.Id, x.Nombre }).ToListAsync(ct);
-        ViewBag.Valores = await db.ValoresAtributo.AsNoTracking().Select(x => new { x.AtributoId, x.Valor }).ToListAsync(ct);
-        return View("Crear");
+        ProductoCrearModel? modelo;
+        try
+        {
+            modelo = JsonSerializer.Deserialize<ProductoCrearModel>(datos ?? "", JsonFormulario);
+        }
+        catch (JsonException)
+        {
+            ModelState.AddModelError("", "Los datos del formulario no son válidos.");
+            return await Formulario(id, datos, null, ct);
+        }
+
+        if (modelo is null)
+        {
+            ModelState.AddModelError("", "Completa los datos del producto.");
+            return await Formulario(id, datos, null, ct);
+        }
+
+        DatosProductoDto entrada;
+        try
+        {
+            entrada = ProductoMapper.ADatos(modelo);
+        }
+        catch (JsonException ex)
+        {
+            ModelState.AddModelError("", ex.Message);
+            return await Formulario(id, datos, null, ct);
+        }
+
+        var resultado = await guardar.Ejecutar(id, entrada, ct);
+        if (!resultado.Encontrado)
+            return NotFound();
+        if (resultado.Error is not { } error)
+            return RedirectToAction(nameof(Index));
+
+        if (string.IsNullOrEmpty(error.Campo))
+        {
+            ModelState.AddModelError("", error.Mensaje);
+            return await Formulario(id, datos, null, ct);
+        }
+
+        return await Formulario(id, datos, error, ct);
     }
+
+    private async Task<IActionResult> Formulario(Guid? id, string? datos, ErrorProductoDto? error, CancellationToken ct) =>
+        View("Crear", ProductoMapper.AFormulario(await catalogos.Ejecutar(ct), id, datos, error));
 }

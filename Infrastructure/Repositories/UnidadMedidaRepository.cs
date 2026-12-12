@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using TiendaVasquez.Domain.Entities;
 using TiendaVasquez.Domain.Repository;
 using TiendaVasquez.Domain.DTOs.UnidadesMedida;
+using TiendaVasquez.Domain.Mappers;
+using TiendaVasquez.Domain.Common;
 using TiendaVasquez.Infrastructure.Persistence;
 
 namespace TiendaVasquez.Infrastructure.Repositories;
@@ -15,31 +17,38 @@ public class UnidadMedidaRepository(ApplicationDbContext db) : IUnidadMedidaRepo
         var total = await consulta.CountAsync(ct);
         var elementos = await consulta.OrderBy(x => x.Nombre).ThenBy(x => x.Id)
             .Skip(checked((pagina - 1) * tamanoPagina)).Take(tamanoPagina)
-            .Select(x => new UnidadMedidaDto(x.Id, x.Nombre, x.Abreviacion)).ToListAsync(ct);
+            .Select(UnidadMedidaDtoMapper.Proyeccion).ToListAsync(ct);
         return (elementos, total);
     }
 
     public Task<UnidadMedidaDto?> ObtenerAsync(Guid id, CancellationToken ct) =>
         db.UnidadesMedida.AsNoTracking().Where(x => x.Id == id)
-            .Select(x => new UnidadMedidaDto(x.Id, x.Nombre, x.Abreviacion)).SingleOrDefaultAsync(ct);
+            .Select(UnidadMedidaDtoMapper.Proyeccion).SingleOrDefaultAsync(ct);
 
     public Task<bool> ExisteNombreAsync(string nombre, Guid? exceptoId, CancellationToken ct) =>
         db.UnidadesMedida.AnyAsync(x => x.Id != exceptoId && x.Nombre.ToLower() == nombre.ToLower(), ct);
 
-    public async Task<bool> GuardarAsync(Guid? id, string nombre, string? abreviacion, CancellationToken ct)
+    public async Task<ResultadoGuardarCatalogo> GuardarAsync(Guid? id, string nombre, string? abreviacion, CancellationToken ct)
     {
         UnidadMedida entidad;
         if (id.HasValue)
         {
             var existente = await db.UnidadesMedida.SingleOrDefaultAsync(x => x.Id == id.Value, ct);
-            if (existente is null) return false;
+            if (existente is null) return ResultadoGuardarCatalogo.NoEncontrado;
             entidad = existente;
         }
         else { entidad = new UnidadMedida(); db.UnidadesMedida.Add(entidad); }
         entidad.Nombre = nombre;
         entidad.Abreviacion = abreviacion;
-        await db.SaveChangesAsync(ct);
-        return true;
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            return ResultadoGuardarCatalogo.Guardado;
+        }
+        catch (DbUpdateException)
+        {
+            return ResultadoGuardarCatalogo.Error;
+        }
     }
 
     public async Task<ResultadoEliminacionUnidadMedida> EliminarAsync(Guid id, CancellationToken ct)

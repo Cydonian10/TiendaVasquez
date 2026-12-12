@@ -79,7 +79,6 @@ builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
 builder.Services.AddScoped<IMarcaRepository, MarcaRepository>();
 builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
 builder.Services.AddScoped<IUnidadMedidaRepository, UnidadMedidaRepository>();
-builder.Services.AddScoped<CrearProductoService>();
 builder.Services.AddScoped<TareaRepository>();
 builder.Services.AddScoped<ITareaRepository>(services =>
     services.GetRequiredService<TareaRepository>()

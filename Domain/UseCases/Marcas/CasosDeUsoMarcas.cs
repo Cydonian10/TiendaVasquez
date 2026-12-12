@@ -38,7 +38,13 @@ public class GuardarMarca(IMarcaRepository repositorio) : ICasoDeUso
         else if (nombre.Length > 150) errores.Add(new("Nombre", "El nombre debe tener como máximo 150 caracteres."));
         else if (await repositorio.ExisteNombreAsync(nombre, id, ct)) errores.Add(new("Nombre", "Ya existe un registro con este nombre."));
         if (errores.Count > 0) return new(true, errores);
-        return await repositorio.GuardarAsync(id, nombre!, abreviacion, ct) ? ResultadoMarcaDto.Exito() : ResultadoMarcaDto.NoEncontrado();
+        var resultado = await repositorio.GuardarAsync(id, nombre!, abreviacion, ct);
+        return resultado switch
+        {
+            ResultadoGuardarCatalogo.Guardado => ResultadoMarcaDto.Exito(),
+            ResultadoGuardarCatalogo.NoEncontrado => ResultadoMarcaDto.NoEncontrado(),
+            _ => new(true, [new("", "No se pudo guardar. Inténtalo nuevamente.")]),
+        };
     }
 }
 public class EliminarMarca(IMarcaRepository repositorio) : ICasoDeUso

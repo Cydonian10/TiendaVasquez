@@ -2,15 +2,16 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
+using TiendaVasquez.Domain.DTOs.Productos;
 using TiendaVasquez.Domain.Entities;
+using TiendaVasquez.Domain.Productos;
 using TiendaVasquez.Domain.Repository;
 using TiendaVasquez.Infrastructure.Persistence;
 
 namespace TiendaVasquez.Infrastructure.Repositories;
 
 /// <summary>Acceso al agregado de productos y sus atributos.</summary>
-public class ProductoRepository(DbContextOptions<ApplicationDbContext> options) : IProductoRepository
+public partial class ProductoRepository(DbContextOptions<ApplicationDbContext> options) : IProductoRepository
 {
     private const string Alfabeto = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
@@ -26,67 +27,64 @@ public class ProductoRepository(DbContextOptions<ApplicationDbContext> options) 
             consulta = consulta.Where(x => x.Nombre.ToLower().Contains(buscar.Trim().ToLower()));
 
         var total = await consulta.CountAsync(cancellationToken);
-        var productos = await consulta.OrderBy(x => x.Nombre).ThenBy(x => x.Id)
-            .Skip(checked((pagina - 1) * tamanoPagina)).Take(tamanoPagina)
-            .Include(x => x.Marca)
-            .Include(x => x.Categorias).ThenInclude(x => x.Categoria)
-            .Include(x => x.UnidadesMedida).ThenInclude(x => x.UnidadMedida)
-            .Include(x => x.Variantes).ThenInclude(x => x.Atributos).ThenInclude(x => x.Atributo)
-            .Include(x => x.Variantes).ThenInclude(x => x.Atributos).ThenInclude(x => x.ValorAtributo)
-            .AsSplitQuery()
-            .ToListAsync(cancellationToken);
+        var paginaProductos = consulta.OrderBy(x => x.Nombre).ThenBy(x => x.Id)
+            .Skip(checked((pagina - 1) * tamanoPagina)).Take(tamanoPagina);
+        var productos = await ConRelaciones(paginaProductos).ToListAsync(cancellationToken);
 
         return (productos, total);
     }
 
     public async Task<Guid> GuardarAsync(ProductoEntrada entrada, CancellationToken cancellationToken = default)
     {
-        Validar(entrada);
+        ValidacionProducto.ValidarReferencias(entrada);
         for (var intento = 0; ; intento++)
         {
             await using var db = new ApplicationDbContext(options);
             await using var transaccion = await db.Database.BeginTransactionAsync(cancellationToken);
             try
             {
-                var id = await GuardarInternoAsync(db, entrada, cancellationToken);
+                var producto = await ObtenerParaGuardarAsync(db, entrada.Id, cancellationToken)
+                    ?? throw new InvalidOperationException("Producto no encontrado.");
+                var id = await GuardarInternoAsync(db, producto, entrada, cancellationToken);
                 await transaccion.CommitAsync(cancellationToken);
                 return id;
             }
-            catch (DbUpdateException ex) when (intento < 9 && ex.InnerException is PostgresException
-                { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_variantes_Sku" })
+            catch (DbUpdateException ex) when (intento < 9 && EsColisionSku(ex))
             {
                 await transaccion.RollbackAsync(cancellationToken);
             }
         }
     }
 
-    internal static async Task<Guid> GuardarInternoAsync(ApplicationDbContext db, ProductoEntrada entrada, CancellationToken ct)
+    private static async Task<Producto?> ObtenerParaGuardarAsync(ApplicationDbContext db, Guid? id, CancellationToken ct)
     {
-        Producto producto;
-        if (entrada.Id is { } id)
-        {
-            // Serializa todas las modificaciones de un mismo agregado, incluso las de sus hijos.
-            producto = await db.Productos.FromSqlInterpolated($"SELECT * FROM productos WHERE \"Id\" = {id} FOR UPDATE")
-                .SingleOrDefaultAsync(ct) ?? throw new InvalidOperationException("Producto no encontrado.");
-            await db.Entry(producto).Collection(x => x.Categorias).LoadAsync(ct);
-            await db.Entry(producto).Collection(x => x.UnidadesMedida).LoadAsync(ct);
-            await db.Entry(producto).Collection(x => x.Variantes).Query().Include(x => x.Atributos).LoadAsync(ct);
-        }
-        else
-        {
-            producto = new Producto();
-            db.Productos.Add(producto);
-        }
+        if (id is null)
+            return new Producto();
 
+        // Bloquea el agregado antes de leer los datos que se conservan durante la edición.
+        var producto = await db.Productos.FromSqlInterpolated($"SELECT * FROM productos WHERE \"Id\" = {id} FOR UPDATE")
+            .SingleOrDefaultAsync(ct);
+        if (producto is null)
+            return null;
+
+        await db.Entry(producto).Collection(x => x.Categorias).LoadAsync(ct);
+        await db.Entry(producto).Collection(x => x.UnidadesMedida).LoadAsync(ct);
+        await db.Entry(producto).Collection(x => x.Variantes).Query().Include(x => x.Atributos).LoadAsync(ct);
+        return producto;
+    }
+
+    private static async Task<Guid> GuardarInternoAsync(ApplicationDbContext db, Producto producto, ProductoEntrada entrada, CancellationToken ct)
+    {
         var existentes = producto.Variantes.ToDictionary(x => x.Id);
         var idsSolicitados = entrada.Variantes.Where(x => x.Id.HasValue).Select(x => x.Id!.Value).ToArray();
         if (idsSolicitados.Distinct().Count() != idsSolicitados.Length || idsSolicitados.Any(x => !existentes.ContainsKey(x)))
-            throw new ArgumentException("Las variantes existentes deben pertenecer al producto y no repetirse.");
+            throw new ProductoInvalidoException("", "Las variantes existentes deben pertenecer al producto y no repetirse.");
 
         producto.Nombre = entrada.Nombre;
         producto.Descripcion = entrada.Descripcion;
         producto.ImagenUrl = entrada.ImagenUrl;
         producto.MarcaId = entrada.MarcaId;
+        if (entrada.Id is null) db.Productos.Add(producto);
         db.ProductoCategorias.RemoveRange(producto.Categorias);
         db.ProductoUnidadesMedida.RemoveRange(producto.UnidadesMedida);
         db.Variantes.RemoveRange(producto.Variantes.Where(x => !idsSolicitados.Contains(x.Id)));
@@ -109,29 +107,13 @@ public class ProductoRepository(DbContextOptions<ApplicationDbContext> options) 
             variante.Precio = item.Precio;
             variante.Stock = item.Stock;
             variante.ImagenUrl = item.ImagenUrl;
-            variante.FirmaAtributos = Firma(item.Atributos);
+            variante.FirmaAtributos = ValidacionProducto.Firma(item.Atributos);
             foreach (var atributo in item.Atributos)
                 db.VarianteAtributos.Add(new VarianteAtributo { VarianteId = variante.Id, AtributoId = atributo.AtributoId, ValorAtributoId = atributo.ValorAtributoId });
         }
         await db.SaveChangesAsync(ct);
         return producto.Id;
     }
-
-    internal static void Validar(ProductoEntrada entrada)
-    {
-        if (string.IsNullOrWhiteSpace(entrada.Nombre)) throw new ArgumentException("El nombre es obligatorio.");
-        if (entrada.Unidades.Count(x => x.EsPrincipal) != 1 || entrada.Unidades.Any(x => x.FactorConversion <= 0 || (x.EsPrincipal && x.FactorConversion != 1)) || entrada.Unidades.Select(x => x.UnidadMedidaId).Distinct().Count() != entrada.Unidades.Count)
-            throw new ArgumentException("Se requiere una sola unidad principal con factor 1 y factores positivos, sin unidades repetidas.");
-        if (entrada.Variantes.Count == 0 || entrada.Variantes.Any(x => x.Precio < 0 || x.Stock < 0))
-            throw new ArgumentException("Se requiere al menos una variante con precio y stock no negativos.");
-        if (entrada.Categorias.Distinct().Count() != entrada.Categorias.Count || entrada.Variantes.Any(x => x.Atributos.Select(a => a.AtributoId).Distinct().Count() != x.Atributos.Count))
-            throw new ArgumentException("No se pueden repetir categorías ni atributos de una variante.");
-        if (entrada.Variantes.Select(x => Firma(x.Atributos)).Distinct(StringComparer.Ordinal).Count() != entrada.Variantes.Count)
-            throw new ArgumentException("Las variantes no pueden tener la misma combinación de atributos.");
-    }
-
-    private static string Firma(IEnumerable<AtributoVarianteEntrada> atributos) => string.Join(";", atributos
-        .OrderBy(x => x.AtributoId).Select(x => $"{x.AtributoId:D}:{x.ValorAtributoId:D}"));
 
     private static string GenerarSku(string nombre)
     {

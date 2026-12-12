@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using TiendaVasquez.Domain.Entities;
 using TiendaVasquez.Domain.Repository;
 using TiendaVasquez.Domain.DTOs.Categorias;
+using TiendaVasquez.Domain.Mappers;
+using TiendaVasquez.Domain.Common;
 using TiendaVasquez.Infrastructure.Persistence;
 
 namespace TiendaVasquez.Infrastructure.Repositories;
@@ -15,30 +17,37 @@ public class CategoriaRepository(ApplicationDbContext db) : ICategoriaRepository
         var total = await consulta.CountAsync(ct);
         var elementos = await consulta.OrderBy(x => x.Nombre).ThenBy(x => x.Id)
             .Skip(checked((pagina - 1) * tamanoPagina)).Take(tamanoPagina)
-            .Select(x => new CategoriaDto(x.Id, x.Nombre, null)).ToListAsync(ct);
+            .Select(CategoriaDtoMapper.Proyeccion).ToListAsync(ct);
         return (elementos, total);
     }
 
     public Task<CategoriaDto?> ObtenerAsync(Guid id, CancellationToken ct) =>
         db.Categorias.AsNoTracking().Where(x => x.Id == id)
-            .Select(x => new CategoriaDto(x.Id, x.Nombre, null)).SingleOrDefaultAsync(ct);
+            .Select(CategoriaDtoMapper.Proyeccion).SingleOrDefaultAsync(ct);
 
     public Task<bool> ExisteNombreAsync(string nombre, Guid? exceptoId, CancellationToken ct) =>
         db.Categorias.AnyAsync(x => x.Id != exceptoId && x.Nombre.ToLower() == nombre.ToLower(), ct);
 
-    public async Task<bool> GuardarAsync(Guid? id, string nombre, string? abreviacion, CancellationToken ct)
+    public async Task<ResultadoGuardarCatalogo> GuardarAsync(Guid? id, string nombre, string? abreviacion, CancellationToken ct)
     {
         Categoria entidad;
         if (id.HasValue)
         {
             var existente = await db.Categorias.SingleOrDefaultAsync(x => x.Id == id.Value, ct);
-            if (existente is null) return false;
+            if (existente is null) return ResultadoGuardarCatalogo.NoEncontrado;
             entidad = existente;
         }
         else { entidad = new Categoria(); db.Categorias.Add(entidad); }
         entidad.Nombre = nombre;
-        await db.SaveChangesAsync(ct);
-        return true;
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            return ResultadoGuardarCatalogo.Guardado;
+        }
+        catch (DbUpdateException)
+        {
+            return ResultadoGuardarCatalogo.Error;
+        }
     }
 
     public async Task<ResultadoEliminacionCategoria> EliminarAsync(Guid id, CancellationToken ct)

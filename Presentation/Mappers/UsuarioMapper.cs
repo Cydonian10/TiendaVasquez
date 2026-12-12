@@ -1,11 +1,11 @@
-using TiendaVasquez.Domain.UseCases.Usuarios;
+using TiendaVasquez.Domain.DTOs.Usuarios;
 using TiendaVasquez.Models;
 
 namespace TiendaVasquez.Presentation.Mappers;
 
 public static class UsuarioMapper
 {
-    public static DatosUsuario ADatos(UsuarioFormulario f) =>
+    public static DatosUsuarioDto ADatos(UsuarioFormulario f) =>
         new(
             f.Nombre,
             f.ApellidoPaterno,
@@ -17,7 +17,7 @@ public static class UsuarioMapper
             f.Rol
         );
 
-    public static UsuarioFormulario AFormulario(UsuarioDetalle u) =>
+    public static UsuarioFormulario AFormulario(UsuarioDetalleDto u) =>
         new()
         {
             Nombre = u.Nombre,
@@ -29,7 +29,7 @@ public static class UsuarioMapper
             Rol = u.Rol,
         };
 
-    public static UsuariosListado AListado(ResultadoListadoUsuarios r) =>
+    public static UsuariosListado AListado(ResultadoListadoUsuariosDto r) =>
         new(
             r.Usuarios.Select(u => new UsuarioFila(u.Id, u.Email, u.Nombre, u.Dni, u.Rol, u.Activo))
                 .ToList(),

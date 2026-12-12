@@ -12,8 +12,8 @@ using TiendaVasquez.Infrastructure.Persistence;
 namespace TiendaVasquez.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261211200050_AgregarAbreviacionUnidad")]
-    partial class AgregarAbreviacionUnidad
+    [Migration("20261212031902_UpdateModel")]
+    partial class UpdateModel
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

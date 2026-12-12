@@ -40,7 +40,13 @@ public class GuardarUnidadMedida(IUnidadMedidaRepository repositorio) : ICasoDeU
         if (string.IsNullOrWhiteSpace(abreviacion)) errores.Add(new("Abreviacion", "Ingresa una abreviación."));
         else if (abreviacion.Length > 20) errores.Add(new("Abreviacion", "La abreviación debe tener como máximo 20 caracteres."));
         if (errores.Count > 0) return new(true, errores);
-        return await repositorio.GuardarAsync(id, nombre!, abreviacion, ct) ? ResultadoUnidadMedidaDto.Exito() : ResultadoUnidadMedidaDto.NoEncontrado();
+        var resultado = await repositorio.GuardarAsync(id, nombre!, abreviacion, ct);
+        return resultado switch
+        {
+            ResultadoGuardarCatalogo.Guardado => ResultadoUnidadMedidaDto.Exito(),
+            ResultadoGuardarCatalogo.NoEncontrado => ResultadoUnidadMedidaDto.NoEncontrado(),
+            _ => new(true, [new("", "No se pudo guardar. Inténtalo nuevamente.")]),
+        };
     }
 }
 public class EliminarUnidadMedida(IUnidadMedidaRepository repositorio) : ICasoDeUso
