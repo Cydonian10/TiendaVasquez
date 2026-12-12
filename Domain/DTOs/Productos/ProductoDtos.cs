@@ -1,3 +1,4 @@
+using TiendaVasquez.Domain.DTOs.Administracion;
 using TiendaVasquez.Domain.DTOs.Categorias;
 using TiendaVasquez.Domain.DTOs.Marcas;
 using TiendaVasquez.Domain.DTOs.UnidadesMedida;
@@ -11,7 +12,8 @@ public record DatosProductoDto(
     string? Descripcion,
     Guid UnidadPrincipal,
     IReadOnlyList<UnidadIngresadaDto> Unidades,
-    IReadOnlyList<VarianteIngresadaDto> Variantes
+    IReadOnlyList<VarianteIngresadaDto> Variantes,
+    decimal? StockMinimo = null
 );
 
 public record UnidadIngresadaDto(Guid Id, decimal Factor);
@@ -42,5 +44,5 @@ public record CatalogosProductoDto(
 );
 
 public record ErrorProductoDto(string Campo, string Mensaje);
-public record ResultadoGuardarProductoDto(bool Encontrado, ErrorProductoDto? Error = null);
+public record ResultadoGuardarProductoDto(bool Encontrado, ErrorProductoDto? Error = null, IReadOnlyList<StockBajoDto>? NuevosStockBajo = null);
 public enum ResultadoEliminarProducto { Eliminado, NoEncontrado, Error }

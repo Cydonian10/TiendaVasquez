@@ -57,6 +57,7 @@ public class DetalleVentaConfiguration : IEntityTypeConfiguration<DetalleVenta>
         builder.Property(x => x.Cantidad).HasPrecision(18, 4);
         builder.Property(x => x.CantidadPrincipal).HasPrecision(18, 4);
         builder.Property(x => x.PrecioUnitario).HasPrecision(18, 2);
+        builder.Property(x => x.CostoUnitarioPrincipal).HasPrecision(18, 2);
         builder.Property(x => x.Subtotal).HasPrecision(18, 2);
     }
 }

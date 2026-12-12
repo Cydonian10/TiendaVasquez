@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using TiendaVasquez.Domain.DTOs.Administracion;
 using TiendaVasquez.Domain.DTOs.Productos;
 using TiendaVasquez.Domain.Entities;
 using TiendaVasquez.Domain.Productos;
@@ -21,12 +22,20 @@ public partial class ProductoRepository
                 if (producto is null)
                     return new(false);
 
+                var variantesAntesBajas = producto.StockMinimo is { } minimoAnterior
+                    ? producto.Variantes.Where(x => x.Stock <= minimoAnterior).Select(x => x.Id).ToHashSet()
+                    : [];
                 var entrada = await ResolverReferenciasAsync(db, id, producto, datos, ct);
                 ValidacionProducto.ValidarReferencias(entrada);
                 await db.SaveChangesAsync(ct);
                 await GuardarInternoAsync(db, producto, entrada, ct);
+                var nuevosStockBajo = entrada.StockMinimo is { } minimo
+                    ? db.ChangeTracker.Entries<Variante>().Select(x => x.Entity)
+                        .Where(x => x.ProductoId == producto.Id && x.Stock <= minimo && !variantesAntesBajas.Contains(x.Id))
+                        .Select(x => new StockBajoDto(producto.Id, producto.Nombre, x.Sku, x.Stock, minimo)).ToList()
+                    : [];
                 await transaccion.CommitAsync(ct);
-                return new(true);
+                return new(true, NuevosStockBajo: nuevosStockBajo);
             }
             catch (DbUpdateException ex) when (intento < 9 && EsColisionSku(ex))
             {
@@ -84,7 +93,7 @@ public partial class ProductoRepository
             .Prepend(new(datos.UnidadPrincipal, 1, true)).ToArray();
 
         return new(id, datos.Nombre.Trim(), datos.Descripcion?.Trim(), producto.ImagenUrl,
-            marca.Id, categorias, unidades, variantes);
+            marca.Id, categorias, unidades, variantes, datos.StockMinimo);
     }
 
     private static async Task<List<VarianteEntrada>> ResolverVariantesAsync(

@@ -19,7 +19,8 @@ internal static class ProductoMapper
                 variante.Id, variante.Precio, variante.Stock,
                 Convertir(variante.Atributos, atributo => new AtributoProductoDto(atributo.Nombre ?? "", atributo.Valor ?? ""),
                     "Revisa los atributos de las variantes."), variante.PrecioCompra),
-                "Revisa las unidades y las variantes ingresadas.")
+                "Revisa las unidades y las variantes ingresadas."),
+            modelo.StockMinimo
         );
 
     public static ProductoCrearModel AModelo(DatosProductoDto datos) =>
@@ -30,6 +31,7 @@ internal static class ProductoMapper
             Categoria = datos.Categoria,
             Descripcion = datos.Descripcion,
             UnidadPrincipal = datos.UnidadPrincipal,
+            StockMinimo = datos.StockMinimo,
             Unidades = datos.Unidades.Select(x => new UnidadCrearModel { Id = x.Id, Factor = x.Factor }).ToList(),
             Variantes = datos.Variantes.Select(x => new VarianteCrearModel
             {

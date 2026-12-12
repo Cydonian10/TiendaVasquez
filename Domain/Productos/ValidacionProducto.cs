@@ -24,6 +24,7 @@ internal static class ValidacionProducto
             throw new ProductoInvalidoException("", "Revisa las unidades y las variantes ingresadas.");
         if (m.UnidadPrincipal == Guid.Empty)
             throw new ProductoInvalidoException("principal", "Selecciona una unidad principal.");
+        ValidarStockMinimo(m.StockMinimo);
         var unidadesVistas = new HashSet<Guid> { m.UnidadPrincipal };
         for (var i = 0; i < m.Unidades.Count; i++)
         {
@@ -57,6 +58,7 @@ internal static class ValidacionProducto
 
     internal static void ValidarReferencias(ProductoEntrada entrada)
     {
+        ValidarStockMinimo(entrada.StockMinimo);
         if (string.IsNullOrWhiteSpace(entrada.Nombre)) throw new ProductoInvalidoException("", "El nombre es obligatorio.");
         if (entrada.Unidades.Count(x => x.EsPrincipal) != 1 || entrada.Unidades.Any(x => x.FactorConversion <= 0 || (x.EsPrincipal && x.FactorConversion != 1)) || entrada.Unidades.Select(x => x.UnidadMedidaId).Distinct().Count() != entrada.Unidades.Count)
             throw new ProductoInvalidoException("", "Se requiere una sola unidad principal con factor 1 y factores positivos, sin unidades repetidas.");
@@ -66,6 +68,12 @@ internal static class ValidacionProducto
             throw new ProductoInvalidoException("", "No se pueden repetir categorías ni atributos de una variante.");
         if (entrada.Variantes.Select(x => Firma(x.Atributos)).Distinct(StringComparer.Ordinal).Count() != entrada.Variantes.Count)
             throw new ProductoInvalidoException("", "Las variantes no pueden tener la misma combinación de atributos.");
+    }
+
+    private static void ValidarStockMinimo(decimal? minimo)
+    {
+        if (minimo is { } cantidad && (cantidad < 0 || cantidad > 99999999999999.9999m || decimal.Round(cantidad, 4) != cantidad))
+            throw new ProductoInvalidoException("stockMinimo", "Ingresa un mínimo no negativo con hasta cuatro decimales.");
     }
 
     private static bool PrecioCompraValido(decimal? precio) => precio is null ||

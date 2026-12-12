@@ -1,4 +1,5 @@
 using TiendaVasquez.Domain.Entities;
+using TiendaVasquez.Domain.DTOs.Administracion;
 
 namespace TiendaVasquez.Domain.DTOs.Ventas;
 
@@ -17,9 +18,10 @@ public record LineaVentaEntradaDto(Guid VarianteId, Guid UnidadId, decimal Canti
     decimal? DescuentoUnitario = null, decimal? DescuentoSugerido = null);
 public record ConfiguracionDescuentoDto(decimal? Umbral, decimal? Monto);
 public record DescuentoProductoDto(Guid Id, string Nombre, ConfiguracionDescuentoDto Configuracion);
-public record DisponibilidadVentaDto(string Producto, VarianteVentaDto Variante, IReadOnlyList<UnidadVentaDto> Unidades, ConfiguracionDescuentoDto Descuento);
+public record DisponibilidadVentaDto(string Producto, VarianteVentaDto Variante, IReadOnlyList<UnidadVentaDto> Unidades, ConfiguracionDescuentoDto Descuento,
+    Guid ProductoId, decimal? CostoUnitarioPrincipal);
 public record PreparacionVentaDto(Venta? Venta, string? Error);
-public record ResultadoVentaDto(Guid? Id, string? Error = null, bool Conflicto = false);
+public record ResultadoVentaDto(Guid? Id, string? Error = null, bool Conflicto = false, IReadOnlyList<StockBajoDto>? NuevosStockBajo = null);
 
 public record ResumenVentaDto(Guid Id, long Numero, DateTime FechaUtc, MedioPago MedioPago, decimal Total);
 public record DetalleVentaDto(string Producto, string Variante, string Sku, string Unidad, decimal Cantidad,

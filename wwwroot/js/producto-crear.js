@@ -79,6 +79,7 @@
       marcar($('categoria'), $('categoria').validity.tooLong ? 'La categoría debe tener como máximo 150 caracteres.' : '');
       marcar($('principal'), $('principal').value ? '' : 'Selecciona una unidad principal.');
       marcar($('precio'), numero($('precio'), 2)); marcar($('precioCompra'), numero($('precioCompra'), 2)); marcar($('stock'), numero($('stock'), 4));
+      marcar($('stockMinimo'), numero($('stockMinimo'), 4));
       const vistas = new Set($('principal').value ? [$('principal').value] : []);
       [...$('unidades').children].forEach(row => {
         const select = row.querySelector('.unidad'), factor = row.querySelector('.factor');
@@ -124,11 +125,12 @@
     if (primero) { e.preventDefault(); enfocar(primero); return; }
     if (!$('atributos').children.length && filas.some(f => f.id) && !confirm('Se eliminarán las variantes existentes y sus datos. ¿Continuar?')) { e.preventDefault(); return; }
     const variantes = $('atributos').children.length ? filas : [{ id: varianteSimpleId, atributos: [], precio: $('precio').value, precioCompra: $('precioCompra').value, stock: $('stock').value }];
-    $('datos').value = JSON.stringify({ nombre: $('nombre').value, marca: $('marca').value, categoria: $('categoria').value, descripcion: $('descripcion').value, unidadPrincipal: $('principal').value, unidades: [...$('unidades').children].map(r => ({ id: r.querySelector('.unidad').value, factor: Number(r.querySelector('.factor').value) })), variantes: variantes.map(v => ({ ...v, precio: Number(v.precio || 0), precioCompra: v.precioCompra == null || v.precioCompra === '' ? null : Number(v.precioCompra), stock: Number(v.stock || 0) })), estadoFormulario: { atributos: [...$('atributos').children].map(r => ({ nombre: r.querySelector('.atributo').value, texto: r.querySelector('.valores').value })), precio: $('precio').value, precioCompra: $('precioCompra').value, stock: $('stock').value, generado } });
+    $('datos').value = JSON.stringify({ nombre: $('nombre').value, marca: $('marca').value, categoria: $('categoria').value, descripcion: $('descripcion').value, unidadPrincipal: $('principal').value, stockMinimo: $('stockMinimo').value === '' ? null : Number($('stockMinimo').value), unidades: [...$('unidades').children].map(r => ({ id: r.querySelector('.unidad').value, factor: Number(r.querySelector('.factor').value) })), variantes: variantes.map(v => ({ ...v, precio: Number(v.precio || 0), precioCompra: v.precioCompra == null || v.precioCompra === '' ? null : Number(v.precioCompra), stock: Number(v.stock || 0) })), estadoFormulario: { atributos: [...$('atributos').children].map(r => ({ nombre: r.querySelector('.atributo').value, texto: r.querySelector('.valores').value })), precio: $('precio').value, precioCompra: $('precioCompra').value, stock: $('stock').value, generado } });
   };
   if ($('datos').value) {
     try {
       const d = JSON.parse($('datos').value); for (const k of ['nombre','marca','categoria','descripcion']) $(k).value = d[k] || '';
+      $('stockMinimo').value = d.stockMinimo ?? '';
       $('principal').value = d.unidadPrincipal || ''; (d.unidades || []).forEach(u => unidad(u.id, u.factor)); filas = d.variantes || [];
       if (d.estadoFormulario) { const estado = d.estadoFormulario; (estado.atributos || []).forEach(a => atributo(a.nombre, a.texto)); $('precio').value = estado.precio ?? ''; $('precioCompra').value = estado.precioCompra ?? ''; $('stock').value = estado.stock ?? ''; generado = estado.generado; if (estado.atributos.length) mostrar(); else { varianteSimpleId = filas[0]?.id || null; filas = []; } }
       else { const grupos = new Map(); filas.forEach(v => (v.atributos || []).forEach(a => { if (!grupos.has(a.nombre)) grupos.set(a.nombre, new Set()); grupos.get(a.nombre).add(a.valor); })); grupos.forEach((v,k) => atributo(k, [...v].join(', '))); if (grupos.size) { generado = true; mostrar(); } else if (filas.length) { $('precio').value = filas[0].precio; $('precioCompra').value = filas[0].precioCompra ?? ''; $('stock').value = filas[0].stock; varianteSimpleId = filas[0].id || null; filas = []; } }

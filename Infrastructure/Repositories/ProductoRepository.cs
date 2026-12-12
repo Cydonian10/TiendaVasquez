@@ -81,6 +81,7 @@ public partial class ProductoRepository(DbContextOptions<ApplicationDbContext> o
             throw new ProductoInvalidoException("", "Las variantes existentes deben pertenecer al producto y no repetirse.");
 
         producto.Nombre = entrada.Nombre;
+        producto.StockMinimo = entrada.StockMinimo;
         producto.Descripcion = entrada.Descripcion;
         producto.ImagenUrl = entrada.ImagenUrl;
         producto.MarcaId = entrada.MarcaId;

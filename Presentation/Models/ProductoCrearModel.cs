@@ -6,6 +6,7 @@ public class ProductoCrearModel
     public string Marca { get; set; } = "";
     public string? Categoria { get; set; }
     public string? Descripcion { get; set; }
+    public decimal? StockMinimo { get; set; }
     public Guid UnidadPrincipal { get; set; }
     public List<UnidadCrearModel> Unidades { get; set; } = [];
     public List<VarianteCrearModel> Variantes { get; set; } = [];

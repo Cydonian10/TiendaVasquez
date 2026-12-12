@@ -15,7 +15,8 @@ internal static class VentaDtoMapper
         Unidades(producto), producto.Variantes.OrderBy(x => x.Sku).Select(AVariante).ToList(), Descuento(producto));
 
     public static DisponibilidadVentaDto ADisponibilidad(Variante variante) =>
-        new(variante.Producto.Nombre, AVariante(variante), Unidades(variante.Producto), Descuento(variante.Producto));
+        new(variante.Producto.Nombre, AVariante(variante), Unidades(variante.Producto), Descuento(variante.Producto),
+            variante.ProductoId, variante.PrecioCompra);
 
     private static ConfiguracionDescuentoDto Descuento(Producto producto) =>
         new(producto.UmbralDescuento, producto.MontoDescuento);

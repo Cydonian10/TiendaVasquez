@@ -10,6 +10,7 @@ using TiendaVasquez.Domain.Repository;
 using TiendaVasquez.Infrastructure.Persistence;
 using TiendaVasquez.Infrastructure.Persistence.Seeders;
 using TiendaVasquez.Infrastructure.Repositories;
+using TiendaVasquez.Infrastructure.Realtime;
 using TiendaVasquez.Presentation.Pdf;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -79,6 +80,9 @@ builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
 builder.Services.AddScoped<ITiendaRepository, TiendaRepository>();
 builder.Services.AddScoped<IVentaRepository, VentaRepository>();
+builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IAlertasStock, AlertasStockSignalR>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<TicketVentaPdf>();
 builder.Services.AddScoped<IMarcaRepository, MarcaRepository>();
@@ -109,6 +113,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapStaticAssets();
+app.MapHub<StockHub>("/hubs/stock", opciones => opciones.CloseOnAuthenticationExpiration = true);
 app.MapControllerRoute(name: "default", pattern: "{controller=Tienda}/{action=Index}/{id?}")
     .WithStaticAssets();
 

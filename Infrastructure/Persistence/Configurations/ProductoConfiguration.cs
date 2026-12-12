@@ -14,6 +14,8 @@ public class ProductoConfiguration : IEntityTypeConfiguration<Producto>
                 OR ("UmbralDescuento" IS NOT NULL AND "MontoDescuento" IS NOT NULL
                     AND "UmbralDescuento" > 0 AND "MontoDescuento" > 0)
             """));
+        builder.ToTable(tabla => tabla.HasCheckConstraint("ck_producto_stock_minimo", "\"StockMinimo\" >= 0"));
+        builder.Property(x => x.StockMinimo).HasPrecision(18, 4);
         builder.Property(x => x.UmbralDescuento).HasPrecision(18, 4);
         builder.Property(x => x.MontoDescuento).HasPrecision(18, 2);
         builder.HasKey(x => x.Id);

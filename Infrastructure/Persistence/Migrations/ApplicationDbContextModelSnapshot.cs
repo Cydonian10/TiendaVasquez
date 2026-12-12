@@ -264,6 +264,10 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal?>("CostoUnitarioPrincipal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<decimal>("Descuento")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
@@ -279,6 +283,9 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.Property<string>("Producto")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<Guid?>("ProductoId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Sku")
                         .IsRequired()
@@ -399,6 +406,10 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<decimal?>("StockMinimo")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<decimal?>("UmbralDescuento")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
@@ -410,6 +421,8 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.ToTable("productos", null, t =>
                         {
                             t.HasCheckConstraint("ck_producto_descuento", "(\"UmbralDescuento\" IS NULL AND \"MontoDescuento\" IS NULL)\n    OR (\"UmbralDescuento\" IS NOT NULL AND \"MontoDescuento\" IS NOT NULL\n        AND \"UmbralDescuento\" > 0 AND \"MontoDescuento\" > 0)");
+
+                            t.HasCheckConstraint("ck_producto_stock_minimo", "\"StockMinimo\" >= 0");
                         });
                 });
 

@@ -23,14 +23,18 @@ public class ObtenerCatalogosProducto(IProductoRepository repositorio) : ICasoDe
         repositorio.ObtenerCatalogosAsync(ct);
 }
 
-public class GuardarProducto(IProductoRepository repositorio) : ICasoDeUso
+public class GuardarProducto(IProductoRepository repositorio, IAlertasStock alertas) : ICasoDeUso
 {
     public async Task<ResultadoGuardarProductoDto> Ejecutar(Guid? id, DatosProductoDto datos, CancellationToken ct)
     {
         try
         {
             ValidacionProducto.ValidarDatos(datos);
-            return await repositorio.GuardarDatosAsync(id, datos, ct);
+            var resultado = await repositorio.GuardarDatosAsync(id, datos, ct);
+            if (resultado.NuevosStockBajo is { Count: > 0 } variantes)
+                await alertas.PublicarAsync(variantes);
+
+            return resultado;
         }
         catch (ProductoInvalidoException ex)
         {

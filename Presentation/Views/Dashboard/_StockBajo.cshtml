@@ -1,0 +1,32 @@
+@model TiendaVasquez.Presentation.Models.StockBajoViewModel
+
+@if (Model.Total == 0)
+{
+    <p class="mt-2 text-sm text-slate-600">No hay variantes en su mínimo configurado. Puedes definir el mínimo al editar un producto.</p>
+}
+else
+{
+    <p class="mt-2 text-sm text-slate-600">
+        @Model.Total @(Model.Total == 1 ? "variante en su mínimo o por debajo" : "variantes en su mínimo o por debajo").
+        @if (Model.Total > Model.Variantes.Count)
+        {
+            <text>Se muestran las @Model.Variantes.Count con menos stock.</text>
+        }
+    </p>
+    <div class="mt-3 overflow-x-auto">
+        <table class="table table-sm">
+            <thead><tr><th scope="col">Producto</th><th scope="col">SKU</th><th scope="col">Disponible</th><th scope="col">Mínimo</th></tr></thead>
+            <tbody>
+                @foreach (var item in Model.Variantes)
+                {
+                    <tr>
+                        <th scope="row"><a asp-controller="Productos" asp-action="Editar" asp-route-id="@item.ProductoId" class="link link-primary">@item.Producto</a></th>
+                        <td>@item.Sku</td>
+                        <td class="font-semibold text-amber-800">@item.Stock @item.Unidad</td>
+                        <td>@item.Minimo</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

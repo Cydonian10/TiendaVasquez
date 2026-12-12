@@ -39,6 +39,14 @@
                     @if (User.IsInRole("ADMIN"))
                     {
                         <li>
+                            <a asp-controller="Dashboard" asp-action="Index"
+                               aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "page" : null)"
+                               class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "bg-indigo-500/30 text-white" : "")">
+                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li>
                             <a asp-controller="Ventas" asp-action="Index" aria-current="@(enVentas && !enHistorial ? "page" : null)" class="@(enVentas && !enHistorial ? "bg-indigo-500/30 text-white" : "")">
                                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v12H3zM7 9V3h10v6M7 14h2m4 0h4M7 17h2m4 0h4"/></svg>
                                 <span>Punto de venta</span>
@@ -61,6 +69,7 @@
                         </li>
                         <li>
                             <a asp-controller="Descuentos" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Descuentos" ? "bg-indigo-500/30 text-white" : "")">
+                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13 13 20a2 2 0 0 1-2.8 0L3 12.8V4h8.8L20 10.2a2 2 0 0 1 0 2.8Z"/><path d="m9 14 5-5"/><circle cx="9" cy="9" r=".7"/><circle cx="14" cy="14" r=".7"/></svg>
                                 <span>Descuentos</span>
                             </a>
                         </li>
@@ -95,6 +104,11 @@
     <script src="~/js/alert.js" asp-append-version="true" defer></script>
     <script src="~/js/site.js" asp-append-version="true" defer></script>
     <script src="~/js/buscador.js" asp-append-version="true" defer></script>
+    @if (User.IsInRole("ADMIN"))
+    {
+        <script id="alertas-stock" data-hub-url="@Url.Content("~/hubs/stock")"
+                type="module" src="~/dashboard/alertas-stock.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

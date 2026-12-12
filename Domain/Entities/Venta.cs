@@ -23,6 +23,8 @@ public class DetalleVenta
     public Guid VentaId { get; set; }
     public int Linea { get; set; }
     public Guid VarianteId { get; set; }
+    public Guid? ProductoId { get; set; }
+    public decimal? CostoUnitarioPrincipal { get; set; }
     public Guid UnidadMedidaId { get; set; }
     public string Producto { get; set; } = "";
     public string Variante { get; set; } = "";

@@ -15,6 +15,7 @@ Requisitos: SDK de .NET 10, Node.js con npm, Docker con Compose y la herramienta
 ```sh
 npm install
 npm run css:build
+npm run dashboard:build
 cp .env.example .env
 # Edita .env y establece una contraseña local.
 docker compose up -d

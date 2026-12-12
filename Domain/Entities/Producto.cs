@@ -8,6 +8,7 @@ public class Producto
     public string? ImagenUrl { get; set; }
     public decimal? UmbralDescuento { get; set; }
     public decimal? MontoDescuento { get; set; }
+    public decimal? StockMinimo { get; set; }
     public Guid MarcaId { get; set; }
     public Marca Marca { get; set; } = null!;
     public ICollection<ProductoCategoria> Categorias { get; set; } = new List<ProductoCategoria>();

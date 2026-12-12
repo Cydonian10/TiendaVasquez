@@ -1,0 +1,108 @@
+@using System.Globalization
+@model TiendaVasquez.Presentation.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="mx-auto max-w-7xl space-y-6">
+    <header class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Dashboard administrativo</h1>
+            <p class="mt-1 text-sm text-slate-600">Resumen de ventas e inventario de la tienda.</p>
+        </div>
+        <nav class="join" aria-label="Periodo del dashboard">
+            @foreach (var periodo in new[] { ("semana", "Semana"), ("mes", "Mes"), ("anio", "Año") })
+            {
+                var activo = Model.Periodo == periodo.Item1;
+                <a asp-action="Index" asp-route-periodo="@periodo.Item1" aria-current="@(activo ? "page" : null)"
+                   class="btn btn-sm join-item @(activo ? "btn-primary" : "btn-outline")">@periodo.Item2</a>
+            }
+        </nav>
+    </header>
+
+    <dl class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <dt class="text-sm font-medium text-slate-600">Ventas de hoy</dt>
+            <dd class="mt-2 break-words text-2xl font-semibold tabular-nums">@Model.ImporteHoy</dd>
+            <dd class="mt-1 text-sm text-slate-600">@Model.VentasHoy tickets · @Model.FechaHoy</dd>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <dt class="text-sm font-medium text-slate-600">Ventas del periodo</dt>
+            <dd class="mt-2 break-words text-2xl font-semibold tabular-nums">@Model.ImportePeriodo</dd>
+            <dd class="mt-1 text-sm text-slate-600">@Model.Rango</dd>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <dt class="text-sm font-medium text-slate-600">Inventario a costo de compra</dt>
+            <dd class="mt-2 break-words text-2xl font-semibold tabular-nums">@Model.Inventario</dd>
+            <dd class="mt-1 text-sm text-slate-600">@(Model.VariantesSinCosto > 0 ? $"{Model.VariantesSinCosto} variantes con stock sin costo" : "Costo de las existencias actuales")</dd>
+        </div>
+        <div class="rounded-2xl border border-indigo-200 bg-indigo-50 p-4 shadow-sm">
+            <dt class="text-sm font-medium text-indigo-900">Ganancia bruta del periodo</dt>
+            <dd class="mt-2 break-words text-2xl font-semibold tabular-nums text-indigo-950">@Model.GananciaBruta</dd>
+            <dd class="mt-1 text-sm text-indigo-900">Costo de lo vendido · @Model.CostoVendido</dd>
+            @if (Model.LineasSinCosto > 0)
+            {
+                <dd class="mt-1 text-sm text-indigo-900">@Model.LineasSinCosto @(Model.LineasSinCosto == 1 ? "línea sin costo, excluida del cálculo" : "líneas sin costo, excluidas del cálculo")</dd>
+            }
+        </div>
+    </dl>
+
+    <div class="grid items-start gap-4 xl:grid-cols-2">
+        <section class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" aria-labelledby="titulo-grafico">
+            <h2 id="titulo-grafico" class="text-lg font-semibold">Ventas en soles</h2>
+            <p class="mt-1 text-sm text-slate-600">Importes después de descuentos.</p>
+            <div class="mt-4 max-h-[30rem] overflow-y-auto" data-contenedor-grafico hidden>
+                <div class="relative" data-tamano-grafico>
+                    <canvas id="grafico-ventas" role="img" aria-label="Gráfico horizontal de ventas del periodo"></canvas>
+                </div>
+            </div>
+            <details class="mt-4" id="datos-ventas" open>
+                <summary class="cursor-pointer text-sm font-medium text-indigo-800">Detalle del gráfico</summary>
+                <table class="table table-sm mt-2">
+                    <thead><tr><th scope="col">Periodo</th><th scope="col" class="text-right">Ventas</th></tr></thead>
+                    <tbody>
+                        @foreach (var punto in Model.Serie)
+                        {
+                            <tr data-importe="@punto.Importe.ToString(CultureInfo.InvariantCulture)">
+                                <th scope="row"><time datetime="@punto.Fecha">@punto.Etiqueta</time></th>
+                                <td class="text-right tabular-nums">@punto.ImporteSoles</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </details>
+        </section>
+        <section class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" aria-labelledby="titulo-ranking">
+            <h2 id="titulo-ranking" class="text-lg font-semibold">Productos más vendidos</h2>
+            <p class="mt-1 text-sm text-slate-600">Ordenados por cantidad de tickets del periodo.</p>
+            @if (Model.MasVendidos.Count == 0)
+            {
+                <p class="mt-4 text-sm text-slate-600">Aún no hay ventas en este periodo.</p>
+            }
+            else
+            {
+                <div class="mt-3 overflow-x-auto">
+                    <table class="table table-sm">
+                        <thead><tr><th scope="col">Producto</th><th scope="col" class="text-right">Tickets</th><th scope="col" class="text-right">Importe</th></tr></thead>
+                        <tbody>
+                            @foreach (var producto in Model.MasVendidos)
+                            {
+                                <tr><th scope="row">@producto.Nombre</th><td class="text-right">@producto.Ventas</td>
+                                    <td class="text-right tabular-nums">@producto.Importe</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+    <section id="stock-bajo-dashboard" data-stock-url="@Url.Action("StockBajo")"
+             class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" aria-labelledby="titulo-stock">
+        <h2 id="titulo-stock" class="text-lg font-semibold">Productos con stock bajo</h2>
+        <div data-lista-stock><partial name="_StockBajo" model="Model.StockBajo" /></div>
+    </section>
+</div>
+
+@section Scripts {
+    <script type="module" src="~/dashboard/dashboard.js" asp-append-version="true"></script>
+}

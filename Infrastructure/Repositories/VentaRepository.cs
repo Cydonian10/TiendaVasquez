@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using TiendaVasquez.Domain.DTOs.Administracion;
 using TiendaVasquez.Domain.DTOs.Ventas;
 using TiendaVasquez.Domain.Mappers;
 using TiendaVasquez.Domain.Repository;
@@ -82,13 +83,20 @@ public class VentaRepository(ApplicationDbContext db, ILogger<VentaRepository> l
             if (preparacion.Venta is not { } venta)
                 return new(null, preparacion.Error, Conflicto: true);
 
+            var nuevosStockBajo = new List<StockBajoDto>();
             foreach (var consumo in venta.Detalles.GroupBy(x => x.VarianteId))
-                variantes[consumo.Key].Stock -= consumo.Sum(x => x.CantidadPrincipal);
+            {
+                var variante = variantes[consumo.Key];
+                var anterior = variante.Stock;
+                variante.Stock -= consumo.Sum(x => x.CantidadPrincipal);
+                if (variante.Producto.StockMinimo is { } minimo && anterior > minimo && variante.Stock <= minimo)
+                    nuevosStockBajo.Add(new(variante.ProductoId, variante.Producto.Nombre, variante.Sku, variante.Stock, minimo));
+            }
 
             db.Ventas.Add(venta);
             await db.SaveChangesAsync(ct);
             await transaccion.CommitAsync(ct);
-            return new(venta.Id);
+            return new(venta.Id, NuevosStockBajo: nuevosStockBajo);
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException
             { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "PK_ventas" })

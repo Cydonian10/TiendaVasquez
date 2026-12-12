@@ -5,37 +5,41 @@ using TiendaVasquez.Domain.Repository;
 
 namespace TiendaVasquez.Domain.UseCases.Ventas;
 
-public class RegistrarVenta(IVentaRepository repositorio, TimeProvider reloj) : ICasoDeUso
+public class RegistrarVenta(IVentaRepository repositorio, TimeProvider reloj, IAlertasStock alertas) : ICasoDeUso
 {
     private const decimal MaximoImporte = 9999999999999999.99m;
     private const decimal MaximaCantidad = 99999999999999.9999m;
 
-    public Task<ResultadoVentaDto> Ejecutar(RegistrarVentaDto entrada, CancellationToken ct)
+    public async Task<ResultadoVentaDto> Ejecutar(RegistrarVentaDto entrada, CancellationToken ct)
     {
         if (entrada.Id == Guid.Empty || string.IsNullOrWhiteSpace(entrada.UsuarioId) ||
             entrada.Lineas.Count is < 1 or > 100)
-            return Task.FromResult(new ResultadoVentaDto(null, "Agrega entre 1 y 100 líneas para registrar la venta."));
+            return new ResultadoVentaDto(null, "Agrega entre 1 y 100 líneas para registrar la venta.");
 
         if (entrada.Lineas.Any(x => x.VarianteId == Guid.Empty || x.UnidadId == Guid.Empty ||
             x.Cantidad <= 0 || x.Cantidad > MaximaCantidad || decimal.Round(x.Cantidad, 4) != x.Cantidad) ||
             entrada.Lineas.DistinctBy(x => (x.VarianteId, x.UnidadId)).Count() != entrada.Lineas.Count)
-            return Task.FromResult(new ResultadoVentaDto(null, "Revisa las cantidades y las presentaciones de la venta."));
+            return new ResultadoVentaDto(null, "Revisa las cantidades y las presentaciones de la venta.");
 
         if (!Enum.IsDefined(entrada.MedioPago))
-            return Task.FromResult(new ResultadoVentaDto(null, "Selecciona un medio de pago válido."));
+            return new ResultadoVentaDto(null, "Selecciona un medio de pago válido.");
 
         if (entrada.MedioPago == MedioPago.Efectivo)
         {
             if (entrada.EfectivoRecibido is not { } importe || importe < 0 || importe > MaximoImporte ||
                 decimal.Round(importe, 2) != importe)
-                return Task.FromResult(new ResultadoVentaDto(null, "Ingresa un monto recibido válido con hasta dos decimales."));
+                return new ResultadoVentaDto(null, "Ingresa un monto recibido válido con hasta dos decimales.");
         }
         else if (entrada.EfectivoRecibido.HasValue)
         {
-            return Task.FromResult(new ResultadoVentaDto(null, "El monto recibido solo se indica para pagos en efectivo."));
+            return new ResultadoVentaDto(null, "El monto recibido solo se indica para pagos en efectivo.");
         }
 
-        return repositorio.RegistrarAsync(entrada, disponibles => Preparar(entrada, disponibles), ct);
+        var resultado = await repositorio.RegistrarAsync(entrada, disponibles => Preparar(entrada, disponibles), ct);
+        if (resultado.NuevosStockBajo is { Count: > 0 } variantes)
+            await alertas.PublicarAsync(variantes);
+
+        return resultado;
     }
 
     private PreparacionVentaDto Preparar(RegistrarVentaDto entrada, IReadOnlyDictionary<Guid, DisponibilidadVentaDto> disponibles)
@@ -80,6 +84,8 @@ public class RegistrarVenta(IVentaRepository repositorio, TimeProvider reloj) : 
             {
                 Linea = venta.Detalles.Count + 1,
                 VarianteId = variante.Id,
+                ProductoId = disponible.ProductoId,
+                CostoUnitarioPrincipal = disponible.CostoUnitarioPrincipal,
                 UnidadMedidaId = unidad.Id,
                 Producto = disponible.Producto,
                 Variante = variante.Nombre,
