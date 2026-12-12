@@ -315,6 +315,12 @@
     });
     medio.addEventListener("change", actualizarTotales);
     efectivo.addEventListener("input", actualizarTotales);
+    document.querySelectorAll("[data-efectivo-rapido]").forEach((boton) => {
+        boton.addEventListener("click", () => {
+            efectivo.value = boton.dataset.efectivoRapido;
+            actualizarTotales();
+        });
+    });
     formVenta.addEventListener("submit", async (evento) => {
         evento.preventDefault();
         const { valido, recibido } = actualizarTotales();

@@ -88,6 +88,12 @@
                     <fieldset id="grupo-efectivo" class="fieldset">
                         <legend class="fieldset-legend"><label for="venta-efectivo">Efectivo recibido (S/)</label></legend>
                         <input id="venta-efectivo" type="text" inputmode="decimal" class="input w-full" placeholder="0.00" autocomplete="off" maxlength="19" aria-describedby="estado-efectivo" />
+                        <div class="grid grid-cols-4 gap-2" role="group" aria-label="Montos rápidos de efectivo">
+                            @foreach (var monto in new[] { 100, 50, 20, 10 })
+                            {
+                                <button type="button" class="btn btn-outline btn-sm w-full" data-efectivo-rapido="@monto" aria-label="Recibir S/ @monto">S/ @monto</button>
+                            }
+                        </div>
                         <p id="estado-efectivo" role="status" class="text-sm text-rose-700"></p>
                     </fieldset>
                     <dl class="space-y-2 rounded-xl bg-slate-50 px-4 py-3 tabular-nums">
