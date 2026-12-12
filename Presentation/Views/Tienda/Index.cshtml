@@ -1,0 +1,125 @@
+@model TiendaViewModel
+@{
+    Layout = null;
+    var ranking = Model.MasVendidos.Length > 0;
+    var destacado = Model.Productos.FirstOrDefault(p => p.Variantes.Any(v => v.Stock > 0));
+}
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ferretería Vásquez | Soldadura, pernos y discos de corte</title>
+    <meta name="description" content="Explora el catálogo de Ferretería Vásquez. Encuentra soldadura, pernos, discos de corte y herramientas por medida, marca o SKU.">
+    <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/tienda/tienda.css" asp-append-version="true">
+    <script type="module" src="~/tienda/tienda.js" asp-append-version="true"></script>
+</head>
+<body class="ferreteria">
+<div class="avance" aria-hidden="true"></div>
+<a class="sr-only focus:not-sr-only" href="#catalogo">Saltar al catálogo</a>
+<header class="barra flex items-center justify-between">
+    <nav class="hidden lg:flex items-center gap-8" aria-label="Principal">
+        <a href="#catalogo">Tienda</a>
+        <a href="#rubros">Categorías</a>
+        @if (Model.Productos.Length > 0)
+        {
+            <a href="#populares">@(ranking ? "Más vendidos" : "Selección")</a>
+        }
+    </nav>
+    <button class="lg:hidden" data-abrir="menu" aria-label="Menú"><i data-lucide="menu"></i></button>
+    <a href="/" class="firma"><i data-lucide="hexagon"></i>Vásquez</a>
+    <div class="flex items-center gap-4 sm:gap-7">
+        <button data-abrir="buscar" aria-label="Buscar productos"><i data-lucide="search"></i></button>
+        <a class="hidden sm:block" href="/Home" aria-label="Iniciar sesión"><i data-lucide="user-round"></i></a>
+        <button class="flex items-center gap-2" data-abrir="bolsa" aria-label="Carrito de compras">
+            <i data-lucide="shopping-cart"></i><span id="contador" aria-live="polite">0</span>
+        </button>
+    </div>
+</header>
+<main>
+    <section class="campana relative overflow-hidden" aria-labelledby="titulo">
+        <picture>
+            <source media="(max-width: 640px)" srcset="/tienda/movil.webp">
+            <img src="/tienda/portada.webp" fetchpriority="high" alt="Soldador con careta y guantes trabajando en una estructura de acero">
+        </picture>
+        <div class="mensaje">
+            <p class="micro flex items-center gap-4">Ferretería Vásquez</p>
+            <h1 id="titulo">Para el taller<br>y el <em>campo.</em></h1>
+            <a class="accion" href="#catalogo">Ver catálogo <i data-lucide="arrow-up-right"></i></a>
+        </div>
+        @if (destacado is not null)
+        {
+            <button class="bajar items-center gap-3" data-id="@destacado.Id">
+                <img src="@destacado.Imagen" alt="" width="44" height="54">
+                <span class="truncate">@destacado.Nombre</span><i data-lucide="arrow-up-right"></i>
+            </button>
+        }
+    </section>
+    <section class="bloque" id="rubros">
+        <partial name="_Cabecera" model="@("Explora por categoría")" />
+        <div class="swiper">
+            <div class="swiper-wrapper">
+            @foreach (var rubro in Model.Rubros)
+            {
+                <button class="swiper-slide foto" data-foto="@rubro.Imagen" data-rubro="@string.Join(",", rubro.Productos)">
+                    <img src="@rubro.Imagen" alt="" loading="lazy">
+                    <span>@rubro.Nombre <i data-lucide="arrow-up-right"></i></span>
+                </button>
+            }
+            </div>
+        </div>
+    </section>
+    <section class="bloque" id="catalogo">
+        <h2>Productos destacados</h2>
+        <div class="filtros flex flex-wrap gap-3" role="group" aria-label="Filtrar por categoría">
+            <button aria-pressed="true" data-categoria="">Todos</button>
+            @foreach (var categoria in Model.Categorias)
+            {
+                <button aria-pressed="false" data-categoria="@categoria">@categoria</button>
+            }
+        </div>
+        <div class="grid grid-cols-2 gap-x-4 gap-y-9 lg:grid-cols-4">
+            @foreach (var producto in Model.Productos)
+            {
+                <partial name="_Articulo" model="producto" />
+            }
+        </div>
+        @if (Model.Productos.Length == 0)
+        {
+            <p>Próximamente encontrarás aquí los productos disponibles.</p>
+        }
+    </section>
+    <aside class="promocion">
+        <picture><img src="/tienda/cosecha.webp" loading="lazy" alt="Cosechadora en un campo de trigo"></picture>
+        <div><p class="micro">Maquinaria agrícola</p><h2>Tiempo de cosecha</h2>
+            <button class="accion" id="agricola">Explorar maquinaria <i data-lucide="arrow-up-right"></i></button>
+        </div>
+    </aside>
+    @if (Model.Productos.Length > 0)
+    {
+        <section id="populares" class="bloque">
+            <partial name="_Cabecera" model="@(ranking ? "Más vendidos" : "Selección de la tienda")" />
+            <div class="swiper"><div class="swiper-wrapper">
+                @foreach (var producto in ranking ? Model.MasVendidos : Model.Productos.Reverse().Take(8))
+                {
+                    <div class="swiper-slide"><partial name="_Articulo" model="producto" /></div>
+                }
+            </div></div>
+        </section>
+    }
+    <ul class="ventajas grid gap-6 md:grid-cols-3">
+        <li><i data-lucide="ruler"></i> Medidas y variantes disponibles</li>
+        <li><i data-lucide="tag"></i> Precios en soles</li>
+        <li><i data-lucide="shopping-cart"></i> Carrito guardado en este dispositivo</li>
+    </ul>
+</main>
+<footer class="flex flex-wrap items-center justify-between gap-8">
+    <a class="firma" href="/">Vásquez</a>
+    <a href="#catalogo">Tienda</a><a href="#rubros">Categorías</a><a href="/Home">Mi cuenta</a>
+    <small>© @DateTime.Now.Year Ferretería Vásquez</small>
+</footer>
+<partial name="_Paneles" />
+<script type="application/json" id="datos">@Json.Serialize(Model.Productos)</script>
+</body>
+</html>

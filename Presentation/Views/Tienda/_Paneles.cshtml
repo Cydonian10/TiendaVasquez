@@ -1,0 +1,45 @@
+@foreach (var panel in new[] { "menu", "buscar", "bolsa", "detalle", "rubro" })
+{
+    <dialog id="@panel" aria-labelledby="titulo-@panel">
+        <form method="dialog"><button aria-label="Cerrar"><i data-lucide="x"></i></button></form>
+        @switch (panel)
+        {
+            case "menu":
+                <h2 id="titulo-menu">Menú</h2>
+                <nav class="grid gap-6"><a href="#catalogo">Tienda</a><a href="#rubros">Categorías</a><a href="/Home">Mi cuenta</a></nav>
+                break;
+            case "buscar":
+                <h2 id="titulo-buscar">Buscar</h2>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend"><label for="consulta">Nombre, marca, SKU o variante</label></legend>
+                    <input id="consulta" class="input w-full" type="search" autofocus>
+                </fieldset>
+                <div id="resultados" aria-live="polite"></div>
+                break;
+            case "detalle":
+                <h2 id="titulo-detalle"></h2>
+                <img alt="" id="imagen">
+                <p id="descripcion"></p>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend"><label for="variante">Elige una variante</label></legend>
+                    <select id="variante" class="select w-full" aria-describedby="existencia"></select>
+                </fieldset>
+                <p id="existencia" aria-live="polite"></p>
+                <button class="accion" id="agregar">Agregar al carrito <i data-lucide="plus"></i></button>
+                break;
+            case "rubro":
+                <h2 id="titulo-rubro"></h2>
+                <div id="productos-rubro"></div>
+                <a href="#catalogo" class="accion">Ver todo el catálogo <i data-lucide="arrow-down"></i></a>
+                break;
+            case "bolsa":
+                <h2 id="titulo-bolsa">Tu carrito</h2>
+                <div id="lineas"></div>
+                <p id="total" aria-live="polite"></p>
+                <button id="copiar" class="accion">Copiar pedido <i data-lucide="copy"></i></button>
+                <p id="estado" role="status"></p>
+                <a href="#catalogo" class="underline">Seguir comprando</a>
+                break;
+        }
+    </dialog>
+}

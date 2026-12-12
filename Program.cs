@@ -55,7 +55,7 @@ builder
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
-    options.LoginPath = "/";
+    options.LoginPath = "/Home";
     options.AccessDeniedPath = "/Home/AccesoDenegado";
     options.Events.OnValidatePrincipal = async context =>
     {
@@ -77,6 +77,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
+builder.Services.AddScoped<ITiendaRepository, TiendaRepository>();
 builder.Services.AddScoped<IVentaRepository, VentaRepository>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<TicketVentaPdf>();
@@ -108,7 +109,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapStaticAssets();
-app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}")
+app.MapControllerRoute(name: "default", pattern: "{controller=Tienda}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 if (

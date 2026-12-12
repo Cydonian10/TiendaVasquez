@@ -1,5 +1,5 @@
-using TiendaVasquez.Domain.DTOs.Productos;
 using Microsoft.EntityFrameworkCore;
+using TiendaVasquez.Domain.DTOs.Productos;
 using TiendaVasquez.Domain.Entities;
 using TiendaVasquez.Domain.Repository;
 
@@ -9,36 +9,39 @@ public static class CatalogoSeeder
 {
     public static async Task SeedAsync(ApplicationDbContext db, IProductoRepository productos, CancellationToken ct = default)
     {
-        var marca = await db.Marcas.FirstOrDefaultAsync(x => x.Nombre == "Marca ejemplo", ct) ?? new Marca { Nombre = "Marca ejemplo" };
-        var categoria = await db.Categorias.FirstOrDefaultAsync(x => x.Nombre == "Ropa", ct) ?? new Categoria { Nombre = "Ropa" };
-        var categoriaPantalon = await db.Categorias.FirstOrDefaultAsync(x => x.Nombre == "Pantalones", ct) ?? new Categoria { Nombre = "Pantalones" };
-        var unidad = await db.UnidadesMedida.FirstOrDefaultAsync(x => x.Nombre == "Unidad", ct) ?? new UnidadMedida { Nombre = "Unidad", Abreviacion = "und" };
-        var caja = await db.UnidadesMedida.FirstOrDefaultAsync(x => x.Nombre == "Caja", ct) ?? new UnidadMedida { Nombre = "Caja", Abreviacion = "cja" };
-        var talla = await db.Atributos.FirstOrDefaultAsync(x => x.Nombre == "Talla", ct) ?? new Atributo { Nombre = "Talla" };
-        var color = await db.Atributos.FirstOrDefaultAsync(x => x.Nombre == "Color", ct) ?? new Atributo { Nombre = "Color" };
-        foreach (var entidad in new object[] { marca, categoria, categoriaPantalon, unidad, caja, talla, color })
-            if (db.Entry(entidad).State == EntityState.Detached) db.Add(entidad);
+        if (await db.Productos.AnyAsync(ct)) return;
+
+        var unidad = await ObtenerUnidad(db, "Unidad", "und", ct);
+        var caja = await ObtenerUnidad(db, "Caja", "cja", ct);
         await db.SaveChangesAsync(ct);
 
-        var mediana = await ObtenerValorAsync(db, talla.Id, "M", ct);
-        var grande = await ObtenerValorAsync(db, talla.Id, "L", ct);
-        var azul = await ObtenerValorAsync(db, color.Id, "Azul", ct);
-        await db.SaveChangesAsync(ct);
-        if (await db.Productos.AnyAsync(x => x.Nombre == "Pantalón de ejemplo" && x.MarcaId == marca.Id, ct)) return;
-
-        await productos.GuardarAsync(new ProductoEntrada(null, "Pantalón de ejemplo", "Producto de ejemplo para desarrollo", null, marca.Id,
-            [categoria.Id, categoriaPantalon.Id],
-            [new(unidad.Id, 1, true), new(caja.Id, 12, false)],
-            [new(null, 50, 10, null, [new(talla.Id, mediana.Id), new(color.Id, azul.Id)]),
-             new(null, 50, 8, null, [new(talla.Id, grande.Id), new(color.Id, azul.Id)])]), ct);
+        DatosProductoDto[] ejemplos =
+        [
+            new("Electrodo E6013", "Vásquez", "Soldadura", null, unidad.Id, [new(caja.Id, 50)],
+                [Variante("2.5 mm", 1.20m), Variante("3.2 mm", 1.60m)]),
+            new("Perno hexagonal galvanizado", "Vásquez", "Pernos y fijaciones", null, unidad.Id, [new(caja.Id, 12)],
+                [Variante("M8 × 40 mm", 1.50m), Variante("M10 × 50 mm", 2.50m)]),
+            new("Disco de corte para metal", "Vásquez", "Discos de corte", null, unidad.Id, [new(caja.Id, 10)],
+                [Variante("115 mm", 5.90m), Variante("180 mm", 9.90m)]),
+            new("Taladro inalámbrico", "Vásquez", "Herramientas", null, unidad.Id, [],
+                [new(null, 249, 8, [new("Voltaje", "18 V")])])
+        ];
+        foreach (var ejemplo in ejemplos)
+        {
+            var resultado = await productos.GuardarDatosAsync(null, ejemplo, ct);
+            if (resultado.Error is { } error)
+                throw new InvalidOperationException(error.Mensaje);
+        }
     }
 
-    private static async Task<ValorAtributo> ObtenerValorAsync(ApplicationDbContext db, Guid atributoId, string valor, CancellationToken ct)
+    private static VarianteIngresadaDto Variante(string medida, decimal precio) =>
+        new(null, precio, 100, [new("Medida", medida)]);
+
+    private static async Task<UnidadMedida> ObtenerUnidad(ApplicationDbContext db, string nombre, string abreviacion, CancellationToken ct)
     {
-        var existente = await db.ValoresAtributo.FirstOrDefaultAsync(x => x.AtributoId == atributoId && x.Valor == valor, ct);
+        var existente = await db.UnidadesMedida.FirstOrDefaultAsync(x => x.Nombre == nombre, ct);
         if (existente is not null) return existente;
-        var nuevo = new ValorAtributo { AtributoId = atributoId, Valor = valor };
-        db.ValoresAtributo.Add(nuevo);
-        return nuevo;
+
+        return db.UnidadesMedida.Add(new UnidadMedida { Nombre = nombre, Abreviacion = abreviacion }).Entity;
     }
 }
