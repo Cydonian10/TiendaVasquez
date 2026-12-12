@@ -264,6 +264,10 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("Descuento")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<decimal>("Factor")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
@@ -284,6 +288,9 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<int>("TipoDescuento")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Unidad")
                         .IsRequired()
                         .HasColumnType("text");
@@ -303,6 +310,8 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.ToTable("venta_detalles", null, t =>
                         {
                             t.HasCheckConstraint("ck_detalle_venta_cantidades", "\"Cantidad\" > 0 AND \"Factor\" > 0 AND \"CantidadPrincipal\" = \"Cantidad\" * \"Factor\"");
+
+                            t.HasCheckConstraint("ck_detalle_venta_descuento", "\"Descuento\" >= 0 AND \"Descuento\" <= \"Subtotal\"\n    AND ((\"TipoDescuento\" = 0 AND \"Descuento\" = 0) OR \"TipoDescuento\" = 1\n        OR (\"TipoDescuento\" = 2 AND \"Descuento\" > 0))");
 
                             t.HasCheckConstraint("ck_detalle_venta_importes", "\"PrecioUnitario\" >= 0 AND \"Subtotal\" = round(\"Cantidad\" * \"PrecioUnitario\", 2)");
                         });
@@ -382,15 +391,26 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("MarcaId")
                         .HasColumnType("uuid");
 
+                    b.Property<decimal?>("MontoDescuento")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<decimal?>("UmbralDescuento")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("MarcaId");
 
-                    b.ToTable("productos", (string)null);
+                    b.ToTable("productos", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_producto_descuento", "(\"UmbralDescuento\" IS NULL AND \"MontoDescuento\" IS NULL)\n    OR (\"UmbralDescuento\" IS NOT NULL AND \"MontoDescuento\" IS NOT NULL\n        AND \"UmbralDescuento\" > 0 AND \"MontoDescuento\" > 0)");
+                        });
                 });
 
             modelBuilder.Entity("TiendaVasquez.Domain.Entities.ProductoCategoria", b =>
@@ -522,6 +542,10 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<decimal?>("PrecioCompra")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<Guid>("ProductoId")
                         .HasColumnType("uuid");
 
@@ -543,6 +567,8 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
 
                     b.ToTable("variantes", null, t =>
                         {
+                            t.HasCheckConstraint("ck_variante_precio_compra_no_negativo", "\"PrecioCompra\" >= 0");
+
                             t.HasCheckConstraint("ck_variante_precio_no_negativo", "\"Precio\" >= 0");
 
                             t.HasCheckConstraint("ck_variante_stock_no_negativo", "\"Stock\" >= 0");

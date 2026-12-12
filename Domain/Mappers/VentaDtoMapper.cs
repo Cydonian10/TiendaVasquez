@@ -12,16 +12,20 @@ internal static class VentaDtoMapper
     public static ProductoVentaDto ACatalogo(Producto producto) => new(
         producto.Id, producto.Nombre, producto.ImagenUrl, producto.Marca.Nombre,
         producto.Categorias.Select(x => x.Categoria.Nombre).Order().ToList(),
-        Unidades(producto), producto.Variantes.OrderBy(x => x.Sku).Select(AVariante).ToList());
+        Unidades(producto), producto.Variantes.OrderBy(x => x.Sku).Select(AVariante).ToList(), Descuento(producto));
 
     public static DisponibilidadVentaDto ADisponibilidad(Variante variante) =>
-        new(variante.Producto.Nombre, AVariante(variante), Unidades(variante.Producto));
+        new(variante.Producto.Nombre, AVariante(variante), Unidades(variante.Producto), Descuento(variante.Producto));
+
+    private static ConfiguracionDescuentoDto Descuento(Producto producto) =>
+        new(producto.UmbralDescuento, producto.MontoDescuento);
 
     public static TicketVentaDto ATicket(Venta venta) => new(
         new(venta.Id, venta.Numero, venta.FechaUtc, venta.MedioPago, venta.Total),
         venta.Vendedor, venta.EfectivoRecibido, venta.Vuelto,
         venta.Detalles.OrderBy(x => x.Linea).Select(x =>
-            new DetalleVentaDto(x.Producto, x.Variante, x.Sku, x.Unidad, x.Cantidad, x.PrecioUnitario, x.Subtotal)).ToList());
+            new DetalleVentaDto(x.Producto, x.Variante, x.Sku, x.Unidad, x.Cantidad, x.PrecioUnitario, x.Subtotal,
+                x.TipoDescuento, x.Descuento)).ToList());
 
     private static VarianteVentaDto AVariante(Variante variante) => new(
         variante.Id, variante.Sku,

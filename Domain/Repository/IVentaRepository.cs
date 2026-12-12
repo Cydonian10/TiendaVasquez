@@ -4,6 +4,8 @@ namespace TiendaVasquez.Domain.Repository;
 
 public interface IVentaRepository
 {
+    Task<DescuentoProductoDto?> ObtenerConfiguracionAsync(Guid productoId, CancellationToken ct);
+    Task<bool> GuardarConfiguracionAsync(Guid productoId, ConfiguracionDescuentoDto configuracion, CancellationToken ct);
     Task<FiltrosVentaDto> ObtenerFiltrosAsync(CancellationToken ct);
     Task<CatalogoVentaDto> ListarCatalogoAsync(CatalogoVentaFiltroDto filtro, int tamanoPagina, CancellationToken ct);
     Task<ResultadoVentaDto> RegistrarAsync(RegistrarVentaDto entrada,

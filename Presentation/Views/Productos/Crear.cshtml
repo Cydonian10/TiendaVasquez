@@ -27,8 +27,14 @@
                 </select>
                 <p id="principal-error" class="validator-hint hidden"></p>
             </fieldset>
-            <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="precio">Precio por unidad (S/)</label></legend><input id="precio" type="number" min="0" step="0.01" class="input validator w-full" placeholder="0.00" /><p id="precio-error" class="validator-hint hidden"></p></fieldset>
+            <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="precio">Precio de venta por unidad (S/)</label></legend><input id="precio" type="number" min="0" step="0.01" class="input validator w-full" placeholder="0.00" /><p id="precio-error" class="validator-hint hidden"></p></fieldset>
             <fieldset class="fieldset min-w-0"><legend class="fieldset-legend"><label for="stock">Stock</label></legend><input id="stock" type="number" min="0" step="0.0001" class="input validator w-full" placeholder="0" /><p id="stock-error" class="validator-hint hidden"></p></fieldset>
+            <fieldset class="fieldset min-w-0">
+                <legend class="fieldset-legend"><label for="precioCompra">Precio de compra por unidad principal (S/)</label></legend>
+                <input id="precioCompra" type="number" min="0" step="0.01" class="input validator w-full" aria-describedby="precioCompra-ayuda precioCompra-error" />
+                <p id="precioCompra-ayuda" class="text-sm text-slate-600">Opcional. Al generar variantes, este valor se usa como punto de partida.</p>
+                <p id="precioCompra-error" class="validator-hint hidden"></p>
+            </fieldset>
             <p class="text-sm text-slate-500 sm:col-span-2">Si dejas el precio o stock vacío, se guardará como 0. Se genera un SKU automáticamente por variante.</p>
             <fieldset class="fieldset min-w-0 sm:col-span-2"><legend class="fieldset-legend"><label for="descripcion">Descripción</label></legend><textarea id="descripcion" class="textarea w-full" placeholder="Detalles para la tienda"></textarea><span class="label">Opcional</span></fieldset>
         </div>

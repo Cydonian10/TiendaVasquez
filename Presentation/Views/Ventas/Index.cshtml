@@ -97,6 +97,12 @@
                         <p id="estado-efectivo" role="status" class="text-sm text-rose-700"></p>
                     </fieldset>
                     <dl class="space-y-2 rounded-xl bg-slate-50 px-4 py-3 tabular-nums">
+                        <div id="resumen-subtotal" class="hidden flex justify-between gap-2 text-sm text-slate-700">
+                            <dt>Subtotal</dt><dd id="venta-subtotal"></dd>
+                        </div>
+                        <div id="resumen-descuento" class="hidden flex justify-between gap-2 text-sm text-slate-700">
+                            <dt>Descuentos</dt><dd id="venta-descuento"></dd>
+                        </div>
                         <div class="flex items-baseline justify-between gap-2">
                             <dt class="font-medium text-slate-700">Total</dt>
                             <dd id="venta-total" class="text-2xl font-semibold tracking-tight" aria-live="polite">S/ 0.00</dd>
@@ -211,6 +217,18 @@
                 <p data-error-linea role="status" class="text-sm text-rose-700"></p>
             </fieldset>
             <p data-subtotal class="self-center text-right font-semibold tabular-nums"></p>
+            <div class="col-span-2 space-y-1">
+                <button data-descuento-sugerido type="button" class="btn btn-sm btn-outline hidden max-w-full whitespace-normal"></button>
+                <details data-descuento-detalle>
+                    <summary class="cursor-pointer text-sm text-indigo-800">Descuento manual</summary>
+                    <fieldset class="fieldset">
+                        <legend class="fieldset-legend"><label data-descuento-etiqueta>Descuento por unidad de esta presentación (S/)</label></legend>
+                        <input data-descuento-manual type="text" inputmode="decimal" class="input input-sm w-full" placeholder="0.00" maxlength="19" />
+                    </fieldset>
+                </details>
+                <p data-descuento-error role="status" class="text-sm text-rose-700"></p>
+                <p data-descuento-estado role="status" class="text-sm text-slate-700"></p>
+            </div>
         </div>
     </template>
 </div>

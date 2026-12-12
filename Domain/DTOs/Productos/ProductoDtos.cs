@@ -15,7 +15,7 @@ public record DatosProductoDto(
 );
 
 public record UnidadIngresadaDto(Guid Id, decimal Factor);
-public record VarianteIngresadaDto(Guid? Id, decimal Precio, decimal Stock, IReadOnlyList<AtributoProductoDto> Atributos);
+public record VarianteIngresadaDto(Guid? Id, decimal Precio, decimal Stock, IReadOnlyList<AtributoProductoDto> Atributos, decimal? PrecioCompra = null);
 public record AtributoProductoDto(string Nombre, string Valor);
 
 public record ProductoListadoDto(
@@ -28,7 +28,7 @@ public record ProductoListadoDto(
 );
 
 public record UnidadProductoDto(string Nombre, decimal FactorConversion, bool EsPrincipal);
-public record VarianteProductoDto(string Sku, decimal Precio, decimal Stock, IReadOnlyList<AtributoProductoDto> Atributos);
+public record VarianteProductoDto(string Sku, decimal Precio, decimal Stock, IReadOnlyList<AtributoProductoDto> Atributos, decimal? PrecioCompra = null);
 public record ListadoProductosDto(IReadOnlyList<ProductoListadoDto> Productos, string? Buscar, int Pagina, int TotalPaginas, int TotalProductos);
 public record ProductoParaEliminarDto(Guid Id, string Nombre, int TotalVariantes);
 public record AtributoDisponibleDto(Guid Id, string Nombre);

@@ -54,8 +54,14 @@
     filas.forEach((f, i) => {
       const row = document.createElement('div'); row.className = 'rounded-xl bg-slate-50 p-4';
       const c = siguienteCampo++;
-      row.innerHTML = `<p class="font-medium">${f.atributos.map(a => `${escape(a.nombre)}: ${escape(a.valor)}`).join(' · ')}</p><div class="flex flex-wrap gap-2 items-end mt-2"><fieldset class="fieldset min-w-32 flex-1"><legend class="fieldset-legend"><label for="precio-variante-${c}">Precio (S/)</label></legend><input id="precio-variante-${c}" type="number" min="0" step="0.01" class="input validator input-sm precio w-full" value="${escape(f.precio)}" /><p id="precio-variante-${c}-error" class="validator-hint hidden"></p></fieldset><fieldset class="fieldset min-w-32 flex-1"><legend class="fieldset-legend"><label for="stock-variante-${c}">Stock</label></legend><input id="stock-variante-${c}" type="number" min="0" step="0.0001" class="input validator input-sm stock w-full" value="${escape(f.stock)}" /><p id="stock-variante-${c}-error" class="validator-hint hidden"></p></fieldset><button type="button" class="btn btn-ghost btn-sm"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-eliminar" /></svg> Quitar</button></div>`;
+      row.innerHTML = `<p class="font-medium">${f.atributos.map(a => `${escape(a.nombre)}: ${escape(a.valor)}`).join(' · ')}</p><div class="flex flex-wrap gap-2 items-end mt-2"><fieldset class="fieldset min-w-32 flex-1"><legend class="fieldset-legend"><label for="precio-variante-${c}">Precio de venta (S/)</label></legend><input id="precio-variante-${c}" type="number" min="0" step="0.01" class="input validator input-sm precio w-full" value="${escape(f.precio)}" /><p id="precio-variante-${c}-error" class="validator-hint hidden"></p></fieldset><fieldset class="fieldset min-w-32 flex-1">
+        <legend class="fieldset-legend"><label for="compra-variante-${c}">Precio de compra (S/)</label></legend>
+        <input id="compra-variante-${c}" type="number" min="0" step="0.01" class="input validator input-sm precioCompra w-full"
+          aria-describedby="compra-variante-${c}-error" value="${escape(f.precioCompra)}" />
+        <p id="compra-variante-${c}-error" class="validator-hint hidden"></p>
+      </fieldset><fieldset class="fieldset min-w-32 flex-1"><legend class="fieldset-legend"><label for="stock-variante-${c}">Stock</label></legend><input id="stock-variante-${c}" type="number" min="0" step="0.0001" class="input validator input-sm stock w-full" value="${escape(f.stock)}" /><p id="stock-variante-${c}-error" class="validator-hint hidden"></p></fieldset><button type="button" class="btn btn-ghost btn-sm"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-eliminar" /></svg> Quitar</button></div>`;
       row.querySelector('.precio').oninput = e => f.precio = e.target.value; row.querySelector('.stock').oninput = e => f.stock = e.target.value;
+      row.querySelector('.precioCompra').oninput = e => f.precioCompra = e.target.value;
       row.querySelector('button').onclick = () => { if (f.id && !confirm('¿Eliminar esta variante y sus datos?')) return; filas.splice(i, 1); mostrar(); if (intentado) validar(); }; container.append(row);
     });
   }
@@ -72,7 +78,7 @@
       marcar($('marca'), !$('marca').value.trim() ? 'Ingresa la marca.' : $('marca').validity.tooLong ? 'La marca debe tener como máximo 150 caracteres.' : '');
       marcar($('categoria'), $('categoria').validity.tooLong ? 'La categoría debe tener como máximo 150 caracteres.' : '');
       marcar($('principal'), $('principal').value ? '' : 'Selecciona una unidad principal.');
-      marcar($('precio'), numero($('precio'), 2)); marcar($('stock'), numero($('stock'), 4));
+      marcar($('precio'), numero($('precio'), 2)); marcar($('precioCompra'), numero($('precioCompra'), 2)); marcar($('stock'), numero($('stock'), 4));
       const vistas = new Set($('principal').value ? [$('principal').value] : []);
       [...$('unidades').children].forEach(row => {
         const select = row.querySelector('.unidad'), factor = row.querySelector('.factor');
@@ -90,7 +96,7 @@
       marcar(campoValores, !lista.length ? 'Ingresa al menos un valor.' : new Set(lista.map(normalizar)).size !== lista.length ? 'Los valores no deben repetirse.' : lista.some(x => x.length > 150) ? 'Cada valor debe tener como máximo 150 caracteres.' : '');
       grupos.push({ nombre: nombre.value.trim(), valores: lista });
     });
-    if (!soloVariantes) [...$('variantes').children].forEach(row => { marcar(row.querySelector('.precio'), numero(row.querySelector('.precio'), 2)); marcar(row.querySelector('.stock'), numero(row.querySelector('.stock'), 4)); });
+    if (!soloVariantes) [...$('variantes').children].forEach(row => { marcar(row.querySelector('.precio'), numero(row.querySelector('.precio'), 2)); marcar(row.querySelector('.precioCompra'), numero(row.querySelector('.precioCompra'), 2)); marcar(row.querySelector('.stock'), numero(row.querySelector('.stock'), 4)); });
     if (grupos.length && grupos.reduce((n, g) => n * g.valores.length, 1) > 200) { $('aviso').textContent = 'Se permiten hasta 200 combinaciones.'; primero ||= $('generar'); }
     else if (grupos.length > 20) { $('aviso').textContent = 'Se permiten hasta 20 atributos por variante.'; primero ||= $('generar'); }
     else if (!soloVariantes && grupos.length && (!generado || !filas.length)) { $('aviso').textContent = 'Genera al menos una variante actualizada antes de guardar.'; primero ||= $('generar'); }
@@ -109,7 +115,7 @@
     const anteriores = new Map(filas.map(f => [clave(f.atributos), f]));
     const nuevas = new Set(combinaciones.map(clave));
     if ((filas.some(f => f.id && !nuevas.has(clave(f.atributos))) || varianteSimpleId) && !confirm('Se eliminarán variantes existentes y sus datos. ¿Continuar?')) return;
-    filas = combinaciones.map(atributos => anteriores.get(clave(atributos)) || ({ atributos, precio: $('precio').value, stock: $('stock').value })); varianteSimpleId = null; generado = true; $('aviso').textContent = ''; mostrar();
+    filas = combinaciones.map(atributos => anteriores.get(clave(atributos)) || ({ atributos, precio: $('precio').value, precioCompra: $('precioCompra').value, stock: $('stock').value })); varianteSimpleId = null; generado = true; $('aviso').textContent = ''; mostrar();
   };
   form.addEventListener('input', e => { if (intentado && e.target.matches('input, select, textarea')) validar(); else if (e.target.getAttribute('aria-invalid') === 'true') error(e.target, ''); });
   form.addEventListener('change', e => { if (intentado && e.target.matches('input, select')) validar(); else if (e.target.getAttribute('aria-invalid') === 'true') error(e.target, ''); });
@@ -117,15 +123,15 @@
     intentado = true; const { primero } = validar();
     if (primero) { e.preventDefault(); enfocar(primero); return; }
     if (!$('atributos').children.length && filas.some(f => f.id) && !confirm('Se eliminarán las variantes existentes y sus datos. ¿Continuar?')) { e.preventDefault(); return; }
-    const variantes = $('atributos').children.length ? filas : [{ id: varianteSimpleId, atributos: [], precio: $('precio').value, stock: $('stock').value }];
-    $('datos').value = JSON.stringify({ nombre: $('nombre').value, marca: $('marca').value, categoria: $('categoria').value, descripcion: $('descripcion').value, unidadPrincipal: $('principal').value, unidades: [...$('unidades').children].map(r => ({ id: r.querySelector('.unidad').value, factor: Number(r.querySelector('.factor').value) })), variantes: variantes.map(v => ({ ...v, precio: Number(v.precio || 0), stock: Number(v.stock || 0) })), estadoFormulario: { atributos: [...$('atributos').children].map(r => ({ nombre: r.querySelector('.atributo').value, texto: r.querySelector('.valores').value })), precio: $('precio').value, stock: $('stock').value, generado } });
+    const variantes = $('atributos').children.length ? filas : [{ id: varianteSimpleId, atributos: [], precio: $('precio').value, precioCompra: $('precioCompra').value, stock: $('stock').value }];
+    $('datos').value = JSON.stringify({ nombre: $('nombre').value, marca: $('marca').value, categoria: $('categoria').value, descripcion: $('descripcion').value, unidadPrincipal: $('principal').value, unidades: [...$('unidades').children].map(r => ({ id: r.querySelector('.unidad').value, factor: Number(r.querySelector('.factor').value) })), variantes: variantes.map(v => ({ ...v, precio: Number(v.precio || 0), precioCompra: v.precioCompra == null || v.precioCompra === '' ? null : Number(v.precioCompra), stock: Number(v.stock || 0) })), estadoFormulario: { atributos: [...$('atributos').children].map(r => ({ nombre: r.querySelector('.atributo').value, texto: r.querySelector('.valores').value })), precio: $('precio').value, precioCompra: $('precioCompra').value, stock: $('stock').value, generado } });
   };
   if ($('datos').value) {
     try {
       const d = JSON.parse($('datos').value); for (const k of ['nombre','marca','categoria','descripcion']) $(k).value = d[k] || '';
       $('principal').value = d.unidadPrincipal || ''; (d.unidades || []).forEach(u => unidad(u.id, u.factor)); filas = d.variantes || [];
-      if (d.estadoFormulario) { const estado = d.estadoFormulario; (estado.atributos || []).forEach(a => atributo(a.nombre, a.texto)); $('precio').value = estado.precio ?? ''; $('stock').value = estado.stock ?? ''; generado = estado.generado; if (estado.atributos.length) mostrar(); else { varianteSimpleId = filas[0]?.id || null; filas = []; } }
-      else { const grupos = new Map(); filas.forEach(v => (v.atributos || []).forEach(a => { if (!grupos.has(a.nombre)) grupos.set(a.nombre, new Set()); grupos.get(a.nombre).add(a.valor); })); grupos.forEach((v,k) => atributo(k, [...v].join(', '))); if (grupos.size) { generado = true; mostrar(); } else if (filas.length) { $('precio').value = filas[0].precio; $('stock').value = filas[0].stock; varianteSimpleId = filas[0].id || null; filas = []; } }
+      if (d.estadoFormulario) { const estado = d.estadoFormulario; (estado.atributos || []).forEach(a => atributo(a.nombre, a.texto)); $('precio').value = estado.precio ?? ''; $('precioCompra').value = estado.precioCompra ?? ''; $('stock').value = estado.stock ?? ''; generado = estado.generado; if (estado.atributos.length) mostrar(); else { varianteSimpleId = filas[0]?.id || null; filas = []; } }
+      else { const grupos = new Map(); filas.forEach(v => (v.atributos || []).forEach(a => { if (!grupos.has(a.nombre)) grupos.set(a.nombre, new Set()); grupos.get(a.nombre).add(a.valor); })); grupos.forEach((v,k) => atributo(k, [...v].join(', '))); if (grupos.size) { generado = true; mostrar(); } else if (filas.length) { $('precio').value = filas[0].precio; $('precioCompra').value = filas[0].precioCompra ?? ''; $('stock').value = filas[0].stock; varianteSimpleId = filas[0].id || null; filas = []; } }
     } catch (_) { $('aviso').textContent = 'No se pudieron recuperar los datos ingresados.'; }
   }
   const servidor = JSON.parse($('error-campo').textContent);

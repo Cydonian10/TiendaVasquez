@@ -1,0 +1,54 @@
+@model TiendaVasquez.Presentation.Models.ProductosListadoViewModel
+@{
+    ViewData["Title"] = "Descuentos";
+}
+
+<div class="mx-auto max-w-3xl space-y-4">
+    <h1 class="text-2xl font-semibold sm:text-3xl">Descuentos por producto</h1>
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-label="Productos">
+        <form asp-action="Index" method="get" class="flex flex-wrap items-end gap-2 border-b border-slate-200 p-4">
+            <fieldset class="fieldset min-w-0 flex-1 pb-0">
+                <legend class="fieldset-legend"><label for="buscar-descuento">Buscar producto</label></legend>
+                <input id="buscar-descuento" name="buscar" type="search" value="@Model.Buscar" class="input w-full" />
+            </fieldset>
+            <button type="submit" class="btn">Buscar</button>
+        </form>
+
+        @if (Model.Productos.Count == 0)
+        {
+            <p class="p-6 text-center text-slate-600">No se encontraron productos.</p>
+        }
+        else
+        {
+            <ul class="divide-y divide-slate-100">
+                @foreach (var producto in Model.Productos)
+                {
+                    <li class="flex flex-wrap items-center justify-between gap-2 p-4">
+                        <div class="min-w-0">
+                            <p class="break-words font-medium">@producto.Nombre</p>
+                            <p class="text-sm text-slate-600">@producto.Marca</p>
+                        </div>
+                        <a asp-action="Editar" asp-route-id="@producto.Id" class="btn btn-sm btn-outline">
+                            Configurar<span class="sr-only"> descuento de @producto.Nombre</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (Model.TotalPaginas > 1)
+        {
+            <nav aria-label="Páginas de productos" class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 p-4">
+                @if (Model.Pagina > 1)
+                {
+                    <a asp-action="Index" asp-route-buscar="@Model.Buscar" asp-route-pagina="@(Model.Pagina - 1)" class="btn btn-sm">Anterior</a>
+                }
+                <span class="text-sm text-slate-600">@Model.Pagina / @Model.TotalPaginas</span>
+                @if (Model.Pagina < Model.TotalPaginas)
+                {
+                    <a asp-action="Index" asp-route-buscar="@Model.Buscar" asp-route-pagina="@(Model.Pagina + 1)" class="btn btn-sm">Siguiente</a>
+                }
+            </nav>
+        }
+    </section>
+</div>

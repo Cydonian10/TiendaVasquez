@@ -10,6 +10,7 @@ public class VarianteConfiguration : IEntityTypeConfiguration<Variante>
     {
         builder.ToTable("variantes", table =>
         {
+            table.HasCheckConstraint("ck_variante_precio_compra_no_negativo", "\"PrecioCompra\" >= 0");
             table.HasCheckConstraint("ck_variante_precio_no_negativo", "\"Precio\" >= 0");
             table.HasCheckConstraint("ck_variante_stock_no_negativo", "\"Stock\" >= 0");
         });
@@ -19,6 +20,7 @@ public class VarianteConfiguration : IEntityTypeConfiguration<Variante>
         builder.Property(x => x.FirmaAtributos).IsRequired();
         builder.HasIndex(x => new { x.ProductoId, x.FirmaAtributos }).IsUnique();
         builder.Property(x => x.Precio).HasPrecision(18, 2);
+        builder.Property(x => x.PrecioCompra).HasPrecision(18, 2);
         builder.Property(x => x.Stock).HasPrecision(18, 4);
         builder.HasOne(x => x.Producto).WithMany(x => x.Variantes)
             .HasForeignKey(x => x.ProductoId).OnDelete(DeleteBehavior.Cascade);

@@ -46,6 +46,13 @@ public class DetalleVentaConfiguration : IEntityTypeConfiguration<DetalleVenta>
                 """);
         });
         builder.HasKey(x => new { x.VentaId, x.Linea });
+        builder.ToTable(tabla => tabla.HasCheckConstraint("ck_detalle_venta_descuento",
+            """
+            "Descuento" >= 0 AND "Descuento" <= "Subtotal"
+                AND (("TipoDescuento" = 0 AND "Descuento" = 0) OR "TipoDescuento" = 1
+                    OR ("TipoDescuento" = 2 AND "Descuento" > 0))
+            """));
+        builder.Property(x => x.Descuento).HasPrecision(18, 2);
         builder.Property(x => x.Factor).HasPrecision(18, 4);
         builder.Property(x => x.Cantidad).HasPrecision(18, 4);
         builder.Property(x => x.CantidadPrincipal).HasPrecision(18, 4);

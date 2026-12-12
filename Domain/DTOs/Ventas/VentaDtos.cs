@@ -7,20 +7,23 @@ public record FiltroCatalogoVentaDto(Guid Id, string Nombre);
 public record FiltrosVentaDto(IReadOnlyList<FiltroCatalogoVentaDto> Categorias, IReadOnlyList<FiltroCatalogoVentaDto> Marcas);
 public record CatalogoVentaDto(IReadOnlyList<ProductoVentaDto> Productos, int Pagina, int Total, int TotalPaginas);
 public record ProductoVentaDto(Guid Id, string Nombre, string? Imagen, string Marca,
-    IReadOnlyList<string> Categorias, IReadOnlyList<UnidadVentaDto> Unidades, IReadOnlyList<VarianteVentaDto> Variantes);
+    IReadOnlyList<string> Categorias, IReadOnlyList<UnidadVentaDto> Unidades, IReadOnlyList<VarianteVentaDto> Variantes, ConfiguracionDescuentoDto Descuento);
 public record UnidadVentaDto(Guid Id, string Nombre, decimal Factor, bool Principal);
 public record VarianteVentaDto(Guid Id, string Sku, string Nombre, decimal Precio, decimal Stock);
 
 public record RegistrarVentaDto(Guid Id, string UsuarioId, string Vendedor, MedioPago MedioPago,
     decimal? EfectivoRecibido, IReadOnlyList<LineaVentaEntradaDto> Lineas);
-public record LineaVentaEntradaDto(Guid VarianteId, Guid UnidadId, decimal Cantidad, decimal PrecioBase, decimal Factor);
-public record DisponibilidadVentaDto(string Producto, VarianteVentaDto Variante, IReadOnlyList<UnidadVentaDto> Unidades);
+public record LineaVentaEntradaDto(Guid VarianteId, Guid UnidadId, decimal Cantidad, decimal PrecioBase, decimal Factor,
+    decimal? DescuentoUnitario = null, decimal? DescuentoSugerido = null);
+public record ConfiguracionDescuentoDto(decimal? Umbral, decimal? Monto);
+public record DescuentoProductoDto(Guid Id, string Nombre, ConfiguracionDescuentoDto Configuracion);
+public record DisponibilidadVentaDto(string Producto, VarianteVentaDto Variante, IReadOnlyList<UnidadVentaDto> Unidades, ConfiguracionDescuentoDto Descuento);
 public record PreparacionVentaDto(Venta? Venta, string? Error);
 public record ResultadoVentaDto(Guid? Id, string? Error = null, bool Conflicto = false);
 
 public record ResumenVentaDto(Guid Id, long Numero, DateTime FechaUtc, MedioPago MedioPago, decimal Total);
 public record DetalleVentaDto(string Producto, string Variante, string Sku, string Unidad, decimal Cantidad,
-    decimal PrecioUnitario, decimal Subtotal);
+    decimal PrecioUnitario, decimal Subtotal, TipoDescuentoVenta TipoDescuento, decimal Descuento);
 public record TicketVentaDto(ResumenVentaDto Venta, string Vendedor, decimal? EfectivoRecibido,
     decimal? Vuelto, IReadOnlyList<DetalleVentaDto> Detalles);
 public record HistorialVentaDto(DateOnly Fecha, IReadOnlyList<ResumenVentaDto> Ventas, int Pagina,

@@ -73,10 +73,9 @@ public class RegistrarVenta(IVentaRepository repositorio, TimeProvider reloj) : 
                 return new(null, "El precio de una presentación supera el importe permitido.");
 
             var subtotal = CalcularImporte(precio.Value, linea.Cantidad);
-            if (subtotal is null || venta.Total + subtotal.Value > MaximoImporte)
+            if (subtotal is null)
                 return new(null, "La venta supera el importe permitido.");
 
-            venta.Total += subtotal.Value;
             venta.Detalles.Add(new DetalleVenta
             {
                 Linea = venta.Detalles.Count + 1,
@@ -92,6 +91,33 @@ public class RegistrarVenta(IVentaRepository repositorio, TimeProvider reloj) : 
                 PrecioUnitario = precio.Value,
                 Subtotal = subtotal.Value,
             });
+        }
+
+        foreach (var (detalle, linea) in venta.Detalles.Zip(entrada.Lineas))
+        {
+            if (linea.DescuentoUnitario is { } manual)
+            {
+                if (linea.DescuentoSugerido.HasValue || manual <= 0 || manual > detalle.PrecioUnitario ||
+                    decimal.Round(manual, 2) != manual)
+                    return new(null, $"Revisa el descuento por unidad de {detalle.Sku}.");
+
+                detalle.TipoDescuento = TipoDescuentoVenta.Manual;
+                detalle.Descuento = CalcularImporte(manual, detalle.Cantidad)!.Value;
+            }
+            else if (linea.DescuentoSugerido is { } sugerido)
+            {
+                var configuracion = disponibles[detalle.VarianteId].Descuento;
+                if (configuracion.Umbral is not { } umbral || configuracion.Monto != sugerido ||
+                    consumos[detalle.VarianteId] < umbral || sugerido > detalle.Subtotal)
+                    return new(null, $"El descuento sugerido de {detalle.Sku} ya no aplica. Revisa la configuración o quita el descuento.");
+
+                detalle.TipoDescuento = TipoDescuentoVenta.Volumen;
+                detalle.Descuento = sugerido;
+            }
+
+            venta.Total += detalle.Subtotal - detalle.Descuento;
+            if (venta.Total > MaximoImporte)
+                return new(null, "La venta supera el importe permitido.");
         }
 
         if (entrada.EfectivoRecibido is { } recibido)

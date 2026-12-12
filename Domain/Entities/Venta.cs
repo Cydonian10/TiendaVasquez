@@ -2,6 +2,8 @@ namespace TiendaVasquez.Domain.Entities;
 
 public enum MedioPago { Efectivo = 1, Yape, Plin }
 
+public enum TipoDescuentoVenta { Ninguno, Manual, Volumen }
+
 public class Venta
 {
     public Guid Id { get; set; }
@@ -31,4 +33,6 @@ public class DetalleVenta
     public decimal CantidadPrincipal { get; set; }
     public decimal PrecioUnitario { get; set; }
     public decimal Subtotal { get; set; }
+    public TipoDescuentoVenta TipoDescuento { get; set; }
+    public decimal Descuento { get; set; }
 }

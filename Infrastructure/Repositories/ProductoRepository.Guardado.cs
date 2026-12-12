@@ -121,7 +121,7 @@ public partial class ProductoRepository
             }
 
             var imagen = producto.Variantes.FirstOrDefault(x => x.Id == variante.Id)?.ImagenUrl;
-            variantes.Add(new(variante.Id, variante.Precio, variante.Stock, imagen, pares));
+            variantes.Add(new(variante.Id, variante.Precio, variante.Stock, imagen, pares, variante.PrecioCompra));
         }
 
         return variantes;

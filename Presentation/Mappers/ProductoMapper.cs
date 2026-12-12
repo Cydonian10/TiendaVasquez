@@ -18,7 +18,7 @@ internal static class ProductoMapper
             Convertir(modelo.Variantes, variante => new VarianteIngresadaDto(
                 variante.Id, variante.Precio, variante.Stock,
                 Convertir(variante.Atributos, atributo => new AtributoProductoDto(atributo.Nombre ?? "", atributo.Valor ?? ""),
-                    "Revisa los atributos de las variantes.")),
+                    "Revisa los atributos de las variantes."), variante.PrecioCompra),
                 "Revisa las unidades y las variantes ingresadas.")
         );
 
@@ -35,6 +35,7 @@ internal static class ProductoMapper
             {
                 Id = x.Id,
                 Precio = x.Precio,
+                PrecioCompra = x.PrecioCompra,
                 Stock = x.Stock,
                 Atributos = x.Atributos.Select(a => new AtributoCrearModel { Nombre = a.Nombre, Valor = a.Valor }).ToList()
             }).ToList()
@@ -60,7 +61,7 @@ internal static class ProductoMapper
                 producto.Unidades.Select(x => new UnidadProductoViewModel(x.Nombre, x.FactorConversion, x.EsPrincipal)).ToList(),
                 producto.Variantes.Select(x => new VarianteProductoViewModel(
                     x.Sku, x.Precio, x.Stock,
-                    x.Atributos.Select(a => new AtributoVarianteViewModel(a.Nombre, a.Valor)).ToList())).ToList()
+                    x.Atributos.Select(a => new AtributoVarianteViewModel(a.Nombre, a.Valor)).ToList(), x.PrecioCompra)).ToList()
             )).ToList(),
             listado.Buscar, listado.Pagina, listado.TotalPaginas, listado.TotalProductos
         );

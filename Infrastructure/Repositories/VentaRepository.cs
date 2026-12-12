@@ -9,6 +9,16 @@ namespace TiendaVasquez.Infrastructure.Repositories;
 
 public class VentaRepository(ApplicationDbContext db, ILogger<VentaRepository> logger) : IVentaRepository
 {
+    public Task<DescuentoProductoDto?> ObtenerConfiguracionAsync(Guid productoId, CancellationToken ct) =>
+        db.Productos.Where(x => x.Id == productoId)
+            .Select(x => new DescuentoProductoDto(x.Id, x.Nombre, new(x.UmbralDescuento, x.MontoDescuento)))
+            .SingleOrDefaultAsync(ct);
+
+    public async Task<bool> GuardarConfiguracionAsync(Guid productoId, ConfiguracionDescuentoDto configuracion, CancellationToken ct) =>
+        await db.Productos.Where(x => x.Id == productoId).ExecuteUpdateAsync(x => x
+            .SetProperty(p => p.UmbralDescuento, configuracion.Umbral)
+            .SetProperty(p => p.MontoDescuento, configuracion.Monto), ct) > 0;
+
     public async Task<FiltrosVentaDto> ObtenerFiltrosAsync(CancellationToken ct)
     {
         var categorias = await db.Categorias.OrderBy(x => x.Nombre)

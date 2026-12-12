@@ -19,14 +19,27 @@ public record RegistrarVentaModel(Guid Id, string? MedioPago,
 public record LineaVentaModel(Guid VarianteId, Guid UnidadId,
     [property: JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)] decimal Cantidad,
     [property: JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)] decimal PrecioBase,
-    [property: JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)] decimal Factor);
+    [property: JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)] decimal Factor,
+    [property: JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)] decimal? DescuentoUnitario = null,
+    [property: JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)] decimal? DescuentoSugerido = null);
+
+public class ConfiguracionDescuentoModel
+{
+    [Display(Name = "Umbral en unidades principales")]
+    public string? Umbral { get; set; }
+
+    [Display(Name = "Descuento sugerido por línea (S/)")]
+    public string? Monto { get; set; }
+}
+
+public record EditarDescuentoProductoViewModel(Guid Id, string Nombre, ConfiguracionDescuentoModel Configuracion, bool Activo);
 
 public record OpcionCatalogoVentaModel(Guid Id, string Nombre);
 public record PuntoVentaViewModel(IReadOnlyList<OpcionCatalogoVentaModel> Categorias,
     IReadOnlyList<OpcionCatalogoVentaModel> Marcas, IReadOnlyList<ResumenVentaViewModel> Recientes);
 public record CatalogoVentaViewModel(IReadOnlyList<ProductoVentaViewModel> Productos, int Pagina, int Total, int TotalPaginas);
 public record ProductoVentaViewModel(Guid Id, string Nombre, string? Imagen, string Marca, IReadOnlyList<string> Categorias,
-    IReadOnlyList<UnidadVentaViewModel> Unidades, IReadOnlyList<VarianteVentaViewModel> Variantes);
+    IReadOnlyList<UnidadVentaViewModel> Unidades, IReadOnlyList<VarianteVentaViewModel> Variantes, ConfiguracionDescuentoModel Descuento);
 public record UnidadVentaViewModel(Guid Id, string Nombre, string Factor, bool Principal);
 public record VarianteVentaViewModel(Guid Id, string Sku, string Nombre, string Precio, string Stock);
 
@@ -34,6 +47,6 @@ public record ResumenVentaViewModel(Guid Id, string Numero, string Fecha, string
 public record HistorialVentaViewModel(string Fecha, IReadOnlyList<ResumenVentaViewModel> Ventas, int Pagina,
     int TotalPaginas, int Cantidad, string Importe);
 public record TicketVentaViewModel(ResumenVentaViewModel Venta, string Vendedor, string? EfectivoRecibido,
-    string? Vuelto, IReadOnlyList<DetalleVentaViewModel> Detalles);
+    string? Vuelto, IReadOnlyList<DetalleVentaViewModel> Detalles, string? DescuentoTotal);
 public record DetalleVentaViewModel(string Producto, string Variante, string Sku, string Unidad, string Cantidad,
-    string PrecioUnitario, string Subtotal);
+    string PrecioUnitario, string Importe, string? Descuento, string? TipoDescuento);

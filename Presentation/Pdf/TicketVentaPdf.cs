@@ -47,9 +47,14 @@ public sealed class TicketVentaPdf
                 ? linea.Sku : $"{linea.Variante} · {linea.Sku}");
             detalle.Format.KeepWithNext = true;
             seccion.AddParagraph($"{linea.Cantidad} × {linea.Unidad} · {linea.PrecioUnitario}").Format.KeepWithNext = true;
-            var subtotal = seccion.AddParagraph(linea.Subtotal);
+            if (linea.Descuento is { } descuento)
+                seccion.AddParagraph($"Descuento ({linea.TipoDescuento}): -{descuento}").Format.KeepWithNext = true;
+            var subtotal = seccion.AddParagraph(linea.Importe);
             subtotal.Format.Alignment = ParagraphAlignment.Right;
         }
+
+        if (ticket.DescuentoTotal is { } descuentoTotal)
+            seccion.AddParagraph($"Descuento total   -{descuentoTotal}").Format.Alignment = ParagraphAlignment.Right;
 
         var total = seccion.AddParagraph($"Total   {ticket.Venta.Total}");
         total.Format.Font.Size = 12;

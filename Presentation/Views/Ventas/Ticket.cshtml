@@ -26,13 +26,21 @@
             {
                 <li class="grid break-inside-avoid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-4 py-3 sm:px-6">
                     <p class="break-words font-medium">@linea.Producto</p>
-                    <p class="row-span-3 self-center text-right font-semibold tabular-nums">@linea.Subtotal</p>
+                    <p class="row-span-3 self-center text-right font-semibold tabular-nums">@linea.Importe</p>
                     <p class="break-words text-xs text-slate-600">@(string.IsNullOrEmpty(linea.Variante) ? linea.Sku : $"{linea.Variante} · {linea.Sku}")</p>
                     <p class="text-sm text-slate-600">@linea.Cantidad × @linea.Unidad · @linea.PrecioUnitario</p>
+                    @if (linea.Descuento is { } descuento)
+                    {
+                        <p class="col-span-2 text-sm text-emerald-800">Descuento (@linea.TipoDescuento): −@descuento</p>
+                    }
                 </li>
             }
         </ul>
         <dl class="space-y-1 border-t border-dashed border-slate-300 bg-slate-50 px-4 py-4 tabular-nums sm:px-6 print:bg-white">
+            @if (Model.DescuentoTotal is { } descuentoTotal)
+            {
+                <div class="flex justify-between gap-3 text-sm"><dt>Descuento total</dt><dd>−@descuentoTotal</dd></div>
+            }
             <div class="flex items-center justify-between gap-3 text-xl font-semibold"><dt>Total</dt><dd>@Model.Venta.Total</dd></div>
             @if (Model.EfectivoRecibido is not null)
             {

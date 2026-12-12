@@ -15,7 +15,8 @@ internal static class VentaMapper
         {
             "efectivo" => MedioPago.Efectivo, "yape" => MedioPago.Yape, "plin" => MedioPago.Plin, _ => 0,
         }, modelo.EfectivoRecibido, modelo.Lineas?.OfType<LineaVentaModel>()
-            .Select(x => new LineaVentaEntradaDto(x.VarianteId, x.UnidadId, x.Cantidad, x.PrecioBase, x.Factor)).ToList() ?? []);
+            .Select(x => new LineaVentaEntradaDto(x.VarianteId, x.UnidadId, x.Cantidad, x.PrecioBase, x.Factor,
+                x.DescuentoUnitario, x.DescuentoSugerido)).ToList() ?? []);
 
     public static CatalogoVentaFiltroDto AFiltro(CatalogoVentaFiltroModel modelo) =>
         new(modelo.Buscar, modelo.Categoria, modelo.Marca, modelo.Pagina);
@@ -25,11 +26,35 @@ internal static class VentaMapper
         filtros.Marcas.Select(x => new OpcionCatalogoVentaModel(x.Id, x.Nombre)).ToList(),
         recientes.Select(AResumen).ToList());
 
+    public static EditarDescuentoProductoViewModel AEditarDescuento(DescuentoProductoDto producto,
+        ConfiguracionDescuentoModel? ingresado = null) =>
+        new(producto.Id, producto.Nombre, ingresado ?? AConfiguracion(producto.Configuracion), producto.Configuracion.Umbral.HasValue);
+
+    private static ConfiguracionDescuentoModel AConfiguracion(ConfiguracionDescuentoDto configuracion) => new()
+    {
+        Umbral = configuracion.Umbral is { } umbral ? DecimalParaJson(umbral) : null,
+        Monto = configuracion.Monto is { } monto ? DecimalParaJson(monto) : null,
+    };
+
+    public static ConfiguracionDescuentoDto AConfiguracionEntrada(ConfiguracionDescuentoModel modelo) =>
+        new(LeerDecimal(modelo.Umbral, 4), LeerDecimal(modelo.Monto, 2));
+
+    private static decimal? LeerDecimal(string? texto, int escala)
+    {
+        var normalizado = texto?.Trim().Replace(',', '.');
+        var separador = normalizado?.IndexOf('.') ?? -1;
+        if (separador >= 0 && normalizado!.Length - separador - 1 > escala)
+            return null;
+
+        return decimal.TryParse(normalizado, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var valor)
+            ? valor : null;
+    }
+
     public static CatalogoVentaViewModel ACatalogo(CatalogoVentaDto catalogo) => new(
         catalogo.Productos.Select(x => new ProductoVentaViewModel(x.Id, x.Nombre, x.Imagen, x.Marca, x.Categorias,
             x.Unidades.Select(u => new UnidadVentaViewModel(u.Id, u.Nombre, DecimalParaJson(u.Factor), u.Principal)).ToList(),
             x.Variantes.Select(v => new VarianteVentaViewModel(v.Id, v.Sku, v.Nombre, DecimalParaJson(v.Precio),
-                DecimalParaJson(v.Stock))).ToList())).ToList(),
+                DecimalParaJson(v.Stock))).ToList(), AConfiguracion(x.Descuento))).ToList(),
         catalogo.Pagina, catalogo.Total, catalogo.TotalPaginas);
 
     public static HistorialVentaViewModel AHistorial(HistorialVentaDto historial) => new(
@@ -41,7 +66,10 @@ internal static class VentaMapper
         ticket.EfectivoRecibido is { } efectivo ? Soles(efectivo) : null,
         ticket.Vuelto is { } vuelto ? Soles(vuelto) : null,
         ticket.Detalles.Select(x => new DetalleVentaViewModel(x.Producto, x.Variante, x.Sku, x.Unidad,
-            x.Cantidad.ToString("0.####", Cultura), Soles(x.PrecioUnitario), Soles(x.Subtotal))).ToList());
+            x.Cantidad.ToString("0.####", Cultura), Soles(x.PrecioUnitario), Soles(x.Subtotal - x.Descuento),
+            x.Descuento > 0 ? Soles(x.Descuento) : null,
+            x.TipoDescuento == TipoDescuentoVenta.Volumen ? "Por volumen" : "Manual")).ToList(),
+        ticket.Detalles.Sum(x => x.Descuento) is > 0 and var descuento ? Soles(descuento) : null);
 
     private static ResumenVentaViewModel AResumen(ResumenVentaDto venta) => new(
         venta.Id, $"V-{venta.Numero:D6}", ConsultarVentas.HoraLocal(venta.FechaUtc).ToString("dd/MM/yyyy · HH:mm", Cultura),

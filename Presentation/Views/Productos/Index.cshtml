@@ -78,7 +78,8 @@
                                         <p class="font-medium text-slate-900">@(variante.Atributos.Count == 0 ? "Sin atributos" : string.Join(", ", variante.Atributos.Select(x => $"{x.Nombre}: {x.Valor}")))</p>
                                         <dl class="mt-2 flex flex-wrap gap-x-8 gap-y-2">
                                             <div><dt class="text-slate-500">SKU</dt><dd class="break-all">@variante.Sku</dd></div>
-                                            <div><dt class="text-slate-500">Precio</dt><dd>@variante.Precio.ToString("N2")</dd></div>
+                                            <div><dt class="text-slate-500">Precio de venta</dt><dd>@variante.Precio.ToString("N2")</dd></div>
+                                            <div><dt class="text-slate-500">Precio de compra</dt><dd>@(variante.PrecioCompra is { } costo ? $"S/ {costo:N2}" : "—")</dd></div>
                                             <div><dt class="text-slate-500">Stock</dt><dd>@variante.Stock.ToString("0.####")</dd></div>
                                         </dl>
                                     </li>

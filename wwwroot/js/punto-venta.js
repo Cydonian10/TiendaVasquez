@@ -174,6 +174,8 @@
         porId("error-presentacion").textContent = error;
         porId("confirmar-presentacion").disabled = Boolean(error);
         return error ? null : { id, producto: productoActual.nombre, variante, unidad, factor, precio,
+            umbralDescuento: aEntero(productoActual.descuento.umbral ?? "", 4),
+            montoSugerido: aEntero(productoActual.descuento.monto ?? "", 2),
             cantidad: cantidadTexto((anterior ? cantidadLinea(anterior) : 0n) + cantidad) };
     }
 
@@ -213,18 +215,73 @@
                 actualizarTotales();
             });
         }
+        const manual = fila.querySelector("[data-descuento-manual]");
+        const errorDescuento = fila.querySelector("[data-descuento-error]");
+        manual.id = `descuento-${control.id}`;
+        errorDescuento.id = `${manual.id}-error`;
+        manual.setAttribute("aria-describedby", errorDescuento.id);
+        fila.querySelector("[data-descuento-etiqueta]").htmlFor = manual.id;
+        manual.addEventListener("input", () => {
+            linea.volumen = false;
+            linea.descuentoRetirado = false;
+            actualizarTotales();
+        });
+
+        fila.querySelector("[data-descuento-sugerido]").addEventListener("click", () => {
+            linea.volumen = !linea.volumen;
+            linea.descuentoRetirado = false;
+            manual.value = "";
+            actualizarTotales();
+        });
+
         linea.fila = fila;
         contenedorLineas.append(fila);
     }
 
+    function actualizarDescuento(linea, cantidad, subtotal, consumoVariante) {
+        const manual = linea.fila.querySelector("[data-descuento-manual]");
+        const sugerencia = linea.fila.querySelector("[data-descuento-sugerido]");
+        const { umbralDescuento, montoSugerido } = linea;
+        const aplica = umbralDescuento !== null && montoSugerido !== null &&
+            consumoVariante >= umbralDescuento * escala && subtotal >= montoSugerido;
+        if (linea.volumen && !aplica) {
+            linea.volumen = false;
+            linea.descuentoRetirado = true;
+            if (document.activeElement === sugerencia)
+                linea.fila.querySelector("summary").focus();
+        }
+
+        sugerencia.classList.toggle("hidden", !aplica);
+        sugerencia.textContent = !aplica ? "" : linea.volumen
+            ? `Quitar descuento por volumen (${soles(montoSugerido)})`
+            : `Aplicar ${soles(montoSugerido)} por volumen`;
+
+        const unitario = manual.value.trim() ? aEntero(manual.value, 2) : 0n;
+        const error = unitario === null
+            ? "Ingresa un monto con hasta dos decimales."
+            : unitario > linea.precio ? "El descuento por unidad supera su precio." : "";
+        manual.setAttribute("aria-invalid", Boolean(error).toString());
+        linea.fila.querySelector("[data-descuento-error]").textContent = error;
+        linea.descuentoUnitario = !error && unitario > 0n ? unitario : null;
+        const descuento = linea.volumen ? montoSugerido : redondear((linea.descuentoUnitario ?? 0n) * (cantidad ?? 0n));
+        const estado = linea.fila.querySelector("[data-descuento-estado]");
+        estado.textContent = descuento > 0n ? `Descuento aplicado: ${soles(descuento)}`
+            : linea.descuentoRetirado ? "Se retiró el descuento por volumen porque la línea dejó de cumplir las condiciones." : "";
+
+        return { descuento, error };
+    }
+
     function actualizarTotales() {
         let total = 0n;
+        let subtotalVenta = 0n;
+        let descuentos = 0n;
         let carritoInvalido = false;
         for (const linea of lineas.values()) {
             const cantidad = cantidadLinea(linea);
             const consumo = (cantidad ?? 0n) * linea.factor;
             const subtotal = redondear((cantidad ?? 0n) * linea.precio);
-            const disponible = stockVariante(linea.variante) * escala - consumoOtrasLineas(linea.variante, linea.id);
+            const otrasLineas = consumoOtrasLineas(linea.variante, linea.id);
+            const disponible = stockVariante(linea.variante) * escala - otrasLineas;
             let error = "";
             if (cantidad === null || cantidad === 0n) error = "Ingresa una cantidad positiva.";
             else if (consumo % escala !== 0n) error = "La conversión admite hasta cuatro decimales.";
@@ -232,10 +289,14 @@
             else if (subtotal > maximo) error = "El importe supera el valor permitido.";
             linea.fila.querySelector("[data-error-linea]").textContent = error;
             linea.fila.querySelector("[data-cantidad]").setAttribute("aria-invalid", Boolean(error).toString());
-            linea.fila.querySelector("[data-subtotal]").textContent = cantidad === null ? "—" : soles(subtotal);
+            const ajuste = actualizarDescuento(linea, cantidad, subtotal, consumo + otrasLineas);
+            const neto = subtotal - ajuste.descuento;
+            linea.fila.querySelector("[data-subtotal]").textContent = cantidad === null ? "—" : soles(neto);
             linea.fila.querySelector("[data-disminuir]").disabled = cantidad === null || cantidad <= escala;
-            carritoInvalido ||= Boolean(error);
-            total += subtotal;
+            carritoInvalido ||= Boolean(error || ajuste.error);
+            subtotalVenta += subtotal;
+            descuentos += ajuste.descuento;
+            total += neto;
         }
 
         const esEfectivo = medio.value === "efectivo";
@@ -250,6 +311,10 @@
         efectivo.setAttribute("aria-invalid", Boolean(mensajeEfectivo).toString());
         porId("estado-efectivo").textContent = mensajeEfectivo;
         porId("venta-vuelto").textContent = suficiente && lineas.size ? soles(recibido - total) : "—";
+        porId("resumen-subtotal").classList.toggle("hidden", descuentos === 0n);
+        porId("resumen-descuento").classList.toggle("hidden", descuentos === 0n);
+        porId("venta-subtotal").textContent = soles(subtotalVenta);
+        porId("venta-descuento").textContent = `−${soles(descuentos)}`;
         porId("venta-total").textContent = soles(total);
         porId("total-movil").textContent = soles(total);
         porId("cuenta-venta").textContent = lineas.size === 1 ? "1 línea" : `${lineas.size} líneas`;
@@ -295,6 +360,12 @@
         const existente = lineas.get(linea.id);
         if (existente) {
             existente.cantidad = linea.cantidad;
+            if (existente.volumen && existente.montoSugerido !== linea.montoSugerido) {
+                existente.volumen = false;
+                existente.descuentoRetirado = true;
+            }
+            existente.umbralDescuento = linea.umbralDescuento;
+            existente.montoSugerido = linea.montoSugerido;
             existente.fila.querySelector("[data-cantidad]").value = linea.cantidad;
         } else {
             lineas.set(linea.id, linea);
@@ -344,7 +415,9 @@
                     efectivoRecibido: recibido === null ? null : aDecimal(recibido, 2),
                     lineas: [...lineas.values()].map((linea) => ({
                         varianteId: linea.variante.id, unidadId: linea.unidad.id, cantidad: cantidadTexto(cantidadLinea(linea)),
-                        precioBase: linea.variante.precio, factor: linea.unidad.factor
+                        precioBase: linea.variante.precio, factor: linea.unidad.factor,
+                        descuentoUnitario: linea.descuentoUnitario === null ? null : aDecimal(linea.descuentoUnitario, 2),
+                        descuentoSugerido: linea.volumen ? aDecimal(linea.montoSugerido, 2) : null
                     }))
                 })
             });

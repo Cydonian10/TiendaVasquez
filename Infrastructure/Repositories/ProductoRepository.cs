@@ -105,6 +105,7 @@ public partial class ProductoRepository(DbContextOptions<ApplicationDbContext> o
             var variante = item.Id is { } varianteId ? existentes[varianteId] : new Variante { ProductoId = producto.Id, Sku = GenerarSku(entrada.Nombre) };
             if (!item.Id.HasValue) db.Variantes.Add(variante);
             variante.Precio = item.Precio;
+            variante.PrecioCompra = item.PrecioCompra;
             variante.Stock = item.Stock;
             variante.ImagenUrl = item.ImagenUrl;
             variante.FirmaAtributos = ValidacionProducto.Firma(item.Atributos);

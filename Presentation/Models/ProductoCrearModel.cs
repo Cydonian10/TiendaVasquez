@@ -15,6 +15,7 @@ public class VarianteCrearModel
 {
     public Guid? Id { get; set; }
     public decimal Precio { get; set; }
+    public decimal? PrecioCompra { get; set; }
     public decimal Stock { get; set; }
     public List<AtributoCrearModel> Atributos { get; set; } = [];
 }

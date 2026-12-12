@@ -38,6 +38,8 @@ internal static class ValidacionProducto
             var variante = m.Variantes[i];
             if (variante.Precio < 0 || decimal.Round(variante.Precio, 2) != variante.Precio)
                 throw new ProductoInvalidoException($"variantes.{i}.precio", "Ingresa un precio no negativo con hasta 2 decimales.");
+            if (!PrecioCompraValido(variante.PrecioCompra))
+                throw new ProductoInvalidoException($"variantes.{i}.precioCompra", "Ingresa un precio de compra válido con hasta 2 decimales.");
             if (variante.Stock < 0 || decimal.Round(variante.Stock, 4) != variante.Stock)
                 throw new ProductoInvalidoException($"variantes.{i}.stock", "Ingresa un stock no negativo con hasta 4 decimales.");
             if (variante.Atributos.Count > 20)
@@ -58,13 +60,16 @@ internal static class ValidacionProducto
         if (string.IsNullOrWhiteSpace(entrada.Nombre)) throw new ProductoInvalidoException("", "El nombre es obligatorio.");
         if (entrada.Unidades.Count(x => x.EsPrincipal) != 1 || entrada.Unidades.Any(x => x.FactorConversion <= 0 || (x.EsPrincipal && x.FactorConversion != 1)) || entrada.Unidades.Select(x => x.UnidadMedidaId).Distinct().Count() != entrada.Unidades.Count)
             throw new ProductoInvalidoException("", "Se requiere una sola unidad principal con factor 1 y factores positivos, sin unidades repetidas.");
-        if (entrada.Variantes.Count == 0 || entrada.Variantes.Any(x => x.Precio < 0 || x.Stock < 0))
+        if (entrada.Variantes.Count == 0 || entrada.Variantes.Any(x => x.Precio < 0 || x.Stock < 0 || !PrecioCompraValido(x.PrecioCompra)))
             throw new ProductoInvalidoException("", "Se requiere al menos una variante con precio y stock no negativos.");
         if (entrada.Categorias.Distinct().Count() != entrada.Categorias.Count || entrada.Variantes.Any(x => x.Atributos.Select(a => a.AtributoId).Distinct().Count() != x.Atributos.Count))
             throw new ProductoInvalidoException("", "No se pueden repetir categorías ni atributos de una variante.");
         if (entrada.Variantes.Select(x => Firma(x.Atributos)).Distinct(StringComparer.Ordinal).Count() != entrada.Variantes.Count)
             throw new ProductoInvalidoException("", "Las variantes no pueden tener la misma combinación de atributos.");
     }
+
+    private static bool PrecioCompraValido(decimal? precio) => precio is null ||
+        (precio.Value >= 0 && precio.Value <= 9999999999999999.99m && decimal.Round(precio.Value, 2) == precio.Value);
 
     public static string Firma(IEnumerable<AtributoVarianteEntrada> atributos) => string.Join(";", atributos
         .OrderBy(x => x.AtributoId).Select(x => $"{x.AtributoId:D}:{x.ValorAtributoId:D}"));
