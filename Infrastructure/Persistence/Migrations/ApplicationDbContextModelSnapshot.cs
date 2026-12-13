@@ -611,6 +611,12 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ClienteId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ClienteNombre")
+                        .HasColumnType("text");
+
                     b.Property<decimal?>("EfectivoRecibido")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
@@ -644,6 +650,8 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(18,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ClienteId");
 
                     b.HasIndex("Numero")
                         .IsUnique();
@@ -833,6 +841,14 @@ namespace TiendaVasquez.Infrastructure.Persistence.Migrations
                     b.Navigation("ValorAtributo");
 
                     b.Navigation("Variante");
+                });
+
+            modelBuilder.Entity("TiendaVasquez.Domain.Entities.Venta", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("TiendaVasquez.Domain.Entities.Producto", b =>

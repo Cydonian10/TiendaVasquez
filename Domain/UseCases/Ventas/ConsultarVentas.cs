@@ -16,6 +16,8 @@ public class ConsultarVentas(IVentaRepository repositorio, TimeProvider reloj) :
 {
     private static readonly TimeZoneInfo ZonaTienda = TimeZoneInfo.FindSystemTimeZoneById("America/Lima");
 
+    public Task<IReadOnlyList<ClienteVentaDto>> Clientes(CancellationToken ct) => repositorio.ListarClientesAsync(ct);
+
     public Task<IReadOnlyList<ResumenVentaDto>> Recientes(CancellationToken ct) => repositorio.ListarRecientesAsync(5, ct);
 
     public Task<TicketVentaDto?> Ticket(Guid id, CancellationToken ct) => repositorio.ObtenerTicketAsync(id, ct);

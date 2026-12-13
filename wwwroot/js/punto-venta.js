@@ -411,6 +411,7 @@
                 },
                 body: JSON.stringify({
                     id: raiz.dataset.ventaId,
+                    clienteId: formVenta.elements.namedItem("clienteId").value || null,
                     medioPago: medio.value,
                     efectivoRecibido: recibido === null ? null : aDecimal(recibido, 2),
                     lineas: [...lineas.values()].map((linea) => ({

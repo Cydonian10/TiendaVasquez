@@ -15,7 +15,8 @@ public class VentasController(ConsultarCatalogoVenta catalogo, ConsultarVentas c
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct) =>
-        View(VentaMapper.APuntoDeVenta(await catalogo.ObtenerFiltros(ct), await consultar.Recientes(ct)));
+        View(VentaMapper.APuntoDeVenta(await catalogo.ObtenerFiltros(ct), await consultar.Recientes(ct),
+            await consultar.Clientes(ct)));
 
     [HttpGet]
     public async Task<IActionResult> Catalogo([FromQuery] CatalogoVentaFiltroModel filtro, CancellationToken ct)

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TiendaVasquez.Domain.Entities;
@@ -26,6 +27,7 @@ public class VentaConfiguration : IEntityTypeConfiguration<Venta>
         builder.Property(x => x.Total).HasPrecision(18, 2);
         builder.Property(x => x.EfectivoRecibido).HasPrecision(18, 2);
         builder.Property(x => x.Vuelto).HasPrecision(18, 2);
+        builder.HasOne<IdentityUser>().WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.SetNull);
         builder.HasMany(x => x.Detalles).WithOne().HasForeignKey(x => x.VentaId).OnDelete(DeleteBehavior.Cascade);
     }
 }

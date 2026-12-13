@@ -16,15 +16,19 @@ internal static class VentaMapper
             "efectivo" => MedioPago.Efectivo, "yape" => MedioPago.Yape, "plin" => MedioPago.Plin, _ => 0,
         }, modelo.EfectivoRecibido, modelo.Lineas?.OfType<LineaVentaModel>()
             .Select(x => new LineaVentaEntradaDto(x.VarianteId, x.UnidadId, x.Cantidad, x.PrecioBase, x.Factor,
-                x.DescuentoUnitario, x.DescuentoSugerido)).ToList() ?? []);
+                x.DescuentoUnitario, x.DescuentoSugerido)).ToList() ?? [],
+        string.IsNullOrWhiteSpace(modelo.ClienteId) ? null : modelo.ClienteId.Trim());
 
     public static CatalogoVentaFiltroDto AFiltro(CatalogoVentaFiltroModel modelo) =>
         new(modelo.Buscar, modelo.Categoria, modelo.Marca, modelo.Pagina);
 
-    public static PuntoVentaViewModel APuntoDeVenta(FiltrosVentaDto filtros, IReadOnlyList<ResumenVentaDto> recientes) => new(
+    public static PuntoVentaViewModel APuntoDeVenta(FiltrosVentaDto filtros, IReadOnlyList<ResumenVentaDto> recientes,
+        IReadOnlyList<ClienteVentaDto> clientes) => new(
         filtros.Categorias.Select(x => new OpcionCatalogoVentaModel(x.Id, x.Nombre)).ToList(),
         filtros.Marcas.Select(x => new OpcionCatalogoVentaModel(x.Id, x.Nombre)).ToList(),
-        recientes.Select(AResumen).ToList());
+        recientes.Select(AResumen).ToList(),
+        clientes.Select(x => new OpcionClienteVentaModel(x.Id,
+            x.Correo is { Length: > 0 } correo && correo != x.Nombre ? $"{x.Nombre} · {correo}" : x.Nombre)).ToList());
 
     public static EditarDescuentoProductoViewModel AEditarDescuento(DescuentoProductoDto producto,
         ConfiguracionDescuentoModel? ingresado = null) =>
@@ -73,7 +77,7 @@ internal static class VentaMapper
 
     private static ResumenVentaViewModel AResumen(ResumenVentaDto venta) => new(
         venta.Id, $"V-{venta.Numero:D6}", ConsultarVentas.HoraLocal(venta.FechaUtc).ToString("dd/MM/yyyy · HH:mm", Cultura),
-        venta.MedioPago.ToString(), Soles(venta.Total));
+        venta.MedioPago.ToString(), Soles(venta.Total), venta.ClienteNombre);
 
     private static string Soles(decimal importe) => $"S/ {importe.ToString("N2", Cultura)}";
 

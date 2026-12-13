@@ -78,6 +78,16 @@
                 <div id="lineas-venta" class="divide-y divide-slate-100 xl:max-h-[max(9rem,calc(100dvh-40rem))] xl:overflow-y-auto"></div>
                 <div id="pago-venta" class="space-y-3 border-t border-slate-200 p-4 sm:p-5">
                     <fieldset class="fieldset">
+                        <legend class="fieldset-legend"><label for="venta-cliente">Cliente (opcional)</label></legend>
+                        <select id="venta-cliente" name="clienteId" class="select w-full">
+                            <option value="">Sin cliente</option>
+                            @foreach (var cliente in Model.Clientes)
+                            {
+                                <option value="@cliente.Id">@cliente.Etiqueta</option>
+                            }
+                        </select>
+                    </fieldset>
+                    <fieldset class="fieldset">
                         <legend class="fieldset-legend"><label for="venta-medio">Medio de pago</label></legend>
                         <select id="venta-medio" class="select w-full">
                             <option value="efectivo">Efectivo</option>
@@ -174,7 +184,14 @@
                 {
                     <li>
                         <a asp-action="Ticket" asp-route-id="@venta.Id" class="flex items-center justify-between gap-2 rounded-lg px-2 py-3 hover:bg-indigo-50">
-                            <span><span class="block font-semibold text-indigo-800">@venta.Numero</span><span class="text-sm text-slate-600">@venta.Fecha · @venta.MedioPago</span></span>
+                            <span class="min-w-0">
+                                <span class="block font-semibold text-indigo-800">@venta.Numero</span>
+                                <span class="text-sm text-slate-600">@venta.Fecha · @venta.MedioPago</span>
+                                @if (venta.ClienteNombre is { } cliente)
+                                {
+                                    <span class="block break-words text-sm text-slate-600">@cliente</span>
+                                }
+                            </span>
                             <span class="font-medium tabular-nums">@venta.Total</span>
                         </a>
                     </li>

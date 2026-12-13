@@ -51,6 +51,10 @@
                         <div>
                             <p class="font-semibold">@venta.Numero</p>
                             <p class="text-sm text-slate-600">@venta.Fecha</p>
+                            @if (venta.ClienteNombre is { } cliente)
+                            {
+                                <p class="break-words text-sm text-slate-600">@cliente</p>
+                            }
                         </div>
                         <p class="text-right font-semibold tabular-nums sm:order-3">@venta.Total</p>
                         <p class="text-sm text-slate-600 sm:order-2"><span class="rounded-full bg-slate-100 px-2.5 py-1">@venta.MedioPago</span></p>

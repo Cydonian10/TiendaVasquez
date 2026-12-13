@@ -29,6 +29,23 @@ public class VentaRepository(ApplicationDbContext db, ILogger<VentaRepository> l
         return new(categorias, marcas);
     }
 
+    public async Task<IReadOnlyList<ClienteVentaDto>> ListarClientesAsync(CancellationToken ct)
+    {
+        var clientes = await ClientesActivos().ToListAsync(ct);
+        return clientes.OrderBy(x => x.Nombre).ThenBy(x => x.Correo).ThenBy(x => x.Id).ToList();
+    }
+
+    private IQueryable<ClienteVentaDto> ClientesActivos(string? clienteId = null) =>
+        from usuario in db.Users
+        join asignacion in db.UserRoles on usuario.Id equals asignacion.UserId
+        join rol in db.Roles on asignacion.RoleId equals rol.Id
+        where rol.NormalizedName == "CLIENTE"
+            && (clienteId == null || usuario.Id == clienteId)
+            && !db.UsuariosDesactivados.Any(x => x.UsuarioId == usuario.Id)
+        join persona in db.Personas on usuario.Id equals persona.UsuarioId into personas
+        from persona in personas.DefaultIfEmpty()
+        select VentaDtoMapper.ACliente(usuario.Id, usuario.Email, usuario.UserName, persona);
+
     public async Task<CatalogoVentaDto> ListarCatalogoAsync(CatalogoVentaFiltroDto filtro, int tamanoPagina, CancellationToken ct)
     {
         var consulta = db.Productos.AsNoTracking().Where(x => x.Variantes.Any() && x.UnidadesMedida.Any(u => u.EsPrincipal));
@@ -57,7 +74,7 @@ public class VentaRepository(ApplicationDbContext db, ILogger<VentaRepository> l
     }
 
     public async Task<ResultadoVentaDto> RegistrarAsync(RegistrarVentaDto entrada,
-        Func<IReadOnlyDictionary<Guid, DisponibilidadVentaDto>, PreparacionVentaDto> preparar, CancellationToken ct)
+        Func<IReadOnlyDictionary<Guid, DisponibilidadVentaDto>, ClienteVentaDto?, PreparacionVentaDto> preparar, CancellationToken ct)
     {
         try
         {
@@ -74,12 +91,15 @@ public class VentaRepository(ApplicationDbContext db, ILogger<VentaRepository> l
             if (await BuscarRegistroAsync(entrada, ct) is { } registro)
                 return registro;
 
+            var cliente = entrada.ClienteId is { } clienteId
+                ? await ClientesActivos(clienteId).SingleOrDefaultAsync(ct)
+                : null;
             var variantes = await db.Variantes.Where(x => ids.Contains(x.Id))
                 .Include(x => x.Producto).ThenInclude(x => x.UnidadesMedida).ThenInclude(x => x.UnidadMedida)
                 .Include(x => x.Atributos).ThenInclude(x => x.Atributo)
                 .Include(x => x.Atributos).ThenInclude(x => x.ValorAtributo)
                 .AsSplitQuery().ToDictionaryAsync(x => x.Id, ct);
-            var preparacion = preparar(variantes.ToDictionary(x => x.Key, x => VentaDtoMapper.ADisponibilidad(x.Value)));
+            var preparacion = preparar(variantes.ToDictionary(x => x.Key, x => VentaDtoMapper.ADisponibilidad(x.Value)), cliente);
             if (preparacion.Venta is not { } venta)
                 return new(null, preparacion.Error, Conflicto: true);
 

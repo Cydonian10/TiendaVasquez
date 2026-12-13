@@ -35,21 +35,28 @@ public class RegistrarVenta(IVentaRepository repositorio, TimeProvider reloj, IA
             return new ResultadoVentaDto(null, "El monto recibido solo se indica para pagos en efectivo.");
         }
 
-        var resultado = await repositorio.RegistrarAsync(entrada, disponibles => Preparar(entrada, disponibles), ct);
+        var resultado = await repositorio.RegistrarAsync(entrada,
+            (disponibles, cliente) => Preparar(entrada, disponibles, cliente), ct);
         if (resultado.NuevosStockBajo is { Count: > 0 } variantes)
             await alertas.PublicarAsync(variantes);
 
         return resultado;
     }
 
-    private PreparacionVentaDto Preparar(RegistrarVentaDto entrada, IReadOnlyDictionary<Guid, DisponibilidadVentaDto> disponibles)
+    private PreparacionVentaDto Preparar(RegistrarVentaDto entrada,
+        IReadOnlyDictionary<Guid, DisponibilidadVentaDto> disponibles, ClienteVentaDto? cliente)
     {
+        if (entrada.ClienteId is not null && cliente is null)
+            return new(null, "El cliente seleccionado ya no está disponible. Elige otro o deja el campo vacío.");
+
         var venta = new Venta
         {
             Id = entrada.Id,
             FechaUtc = reloj.GetUtcNow().UtcDateTime,
             UsuarioId = entrada.UsuarioId,
             Vendedor = entrada.Vendedor,
+            ClienteId = cliente?.Id,
+            ClienteNombre = cliente?.Nombre,
             MedioPago = entrada.MedioPago,
             EfectivoRecibido = entrada.EfectivoRecibido,
         };

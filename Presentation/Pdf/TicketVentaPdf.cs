@@ -34,6 +34,9 @@ public sealed class TicketVentaPdf
         numero.Format.SpaceAfter = Unit.FromPoint(7);
         seccion.AddParagraph(ticket.Venta.Fecha);
         seccion.AddParagraph($"Atendió: {ticket.Vendedor}");
+        if (ticket.Venta.ClienteNombre is { } cliente)
+            seccion.AddParagraph($"Cliente: {cliente}");
+
         var pago = seccion.AddParagraph($"Medio de pago: {ticket.Venta.MedioPago}");
         pago.Format.SpaceAfter = Unit.FromPoint(6);
 

@@ -7,7 +7,11 @@ namespace TiendaVasquez.Domain.Mappers;
 internal static class VentaDtoMapper
 {
     public static readonly Expression<Func<Venta, ResumenVentaDto>> ProyeccionResumen =
-        venta => new ResumenVentaDto(venta.Id, venta.Numero, venta.FechaUtc, venta.MedioPago, venta.Total);
+        venta => new ResumenVentaDto(venta.Id, venta.Numero, venta.FechaUtc, venta.MedioPago, venta.Total, venta.ClienteNombre);
+
+    public static ClienteVentaDto ACliente(string id, string? correo, string? usuario, Persona? persona) => new(
+        id, persona is null ? correo ?? usuario ?? id : $"{persona.Nombre} {persona.ApellidoPaterno} {persona.ApellidoMaterno}".Trim(),
+        correo);
 
     public static ProductoVentaDto ACatalogo(Producto producto) => new(
         producto.Id, producto.Nombre, producto.ImagenUrl, producto.Marca.Nombre,
@@ -22,7 +26,7 @@ internal static class VentaDtoMapper
         new(producto.UmbralDescuento, producto.MontoDescuento);
 
     public static TicketVentaDto ATicket(Venta venta) => new(
-        new(venta.Id, venta.Numero, venta.FechaUtc, venta.MedioPago, venta.Total),
+        new(venta.Id, venta.Numero, venta.FechaUtc, venta.MedioPago, venta.Total, venta.ClienteNombre),
         venta.Vendedor, venta.EfectivoRecibido, venta.Vuelto,
         venta.Detalles.OrderBy(x => x.Linea).Select(x =>
             new DetalleVentaDto(x.Producto, x.Variante, x.Sku, x.Unidad, x.Cantidad, x.PrecioUnitario, x.Subtotal,

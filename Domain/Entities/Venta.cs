@@ -11,6 +11,8 @@ public class Venta
     public DateTime FechaUtc { get; set; }
     public string UsuarioId { get; set; } = "";
     public string Vendedor { get; set; } = "";
+    public string? ClienteId { get; set; }
+    public string? ClienteNombre { get; set; }
     public MedioPago MedioPago { get; set; }
     public decimal Total { get; set; }
     public decimal? EfectivoRecibido { get; set; }

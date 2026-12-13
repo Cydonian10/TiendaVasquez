@@ -20,6 +20,10 @@
         <dl class="grid grid-cols-2 gap-3 border-b border-slate-200 p-4 text-sm sm:px-6">
             <div><dt class="text-slate-600">Atendió</dt><dd class="break-words font-medium">@Model.Vendedor</dd></div>
             <div><dt class="text-slate-600">Medio de pago</dt><dd class="font-medium">@Model.Venta.MedioPago</dd></div>
+            @if (Model.Venta.ClienteNombre is { } cliente)
+            {
+                <div class="col-span-2"><dt class="text-slate-600">Cliente</dt><dd class="break-words font-medium">@cliente</dd></div>
+            }
         </dl>
         <ul class="divide-y divide-slate-100" aria-label="Detalle de la venta">
             @foreach (var linea in Model.Detalles)
