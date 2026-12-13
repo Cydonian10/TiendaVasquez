@@ -24,7 +24,8 @@ El módulo permite al rol `ADMIN` listar, crear, editar y eliminar productos. El
 
 - El caso de uso valida los datos antes del guardado. Los errores con campo vuelven al control correspondiente y los errores generales aparecen en el resumen del formulario. Los datos enviados se conservan cuando hay un error.
 - El repositorio comprueba la existencia de las unidades y resuelve las referencias por nombre. La marca, la categoría, los atributos y los valores nuevos se guardan en la misma transacción que el producto.
-- La edición bloquea la fila del producto antes de cargar los datos que necesita conservar. Las variantes existentes mantienen identificador, SKU e imagen. Las variantes nuevas reciben un SKU y el repositorio reintenta ante una colisión de SKU.
+- La edición bloquea la fila del producto antes de cargar los datos que necesita conservar. Las variantes existentes mantienen identificador y SKU. Si no se selecciona un archivo nuevo, el producto y las variantes conservan sus imágenes. Las variantes nuevas reciben un SKU y el repositorio reintenta ante una colisión de SKU.
+- El formulario envía imágenes opcionales mediante multipart. El caso de uso las valida y las sube a Cloudinary, que las guarda en WebP con calidad automática, antes de registrar sus URLs. Si el guardado se rechaza, intenta descartar los archivos nuevos. Los datos ingresados se recuperan en el formulario y el usuario vuelve a elegir sus archivos.
 - La eliminación tiene una pantalla de confirmación y un POST protegido. Conserva la búsqueda y la página de retorno.
 
 ## Verificación al cambiar el flujo

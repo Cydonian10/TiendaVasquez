@@ -28,8 +28,8 @@ internal static class ProductoDtoMapper
             producto.UnidadesMedida.Where(x => !x.EsPrincipal)
                 .Select(x => new UnidadIngresadaDto(x.UnidadMedidaId, x.FactorConversion)).ToList(),
             producto.Variantes.Select(x => new VarianteIngresadaDto(
-                x.Id, x.Precio, x.Stock, x.Atributos.Select(Atributo).ToList(), x.PrecioCompra)).ToList(),
-            producto.StockMinimo
+                x.Id, x.Precio, x.Stock, x.Atributos.Select(Atributo).ToList(), x.PrecioCompra, x.ImagenUrl)).ToList(),
+            producto.StockMinimo, producto.ImagenUrl
         );
 
     private static AtributoProductoDto Atributo(VarianteAtributo atributo) =>

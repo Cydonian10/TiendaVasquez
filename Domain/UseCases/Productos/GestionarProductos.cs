@@ -23,22 +23,70 @@ public class ObtenerCatalogosProducto(IProductoRepository repositorio) : ICasoDe
         repositorio.ObtenerCatalogosAsync(ct);
 }
 
-public class GuardarProducto(IProductoRepository repositorio, IAlertasStock alertas) : ICasoDeUso
+public class GuardarProducto(
+    IProductoRepository repositorio, IAlertasStock alertas, IAlmacenImagenes almacen) : ICasoDeUso
 {
-    public async Task<ResultadoGuardarProductoDto> Ejecutar(Guid? id, DatosProductoDto datos, CancellationToken ct)
+    public async Task<ResultadoGuardarProductoDto> Ejecutar(
+        Guid? id, DatosProductoDto datos, ImagenesProductoDto imagenes, CancellationToken ct)
     {
+        var intentos = new List<string>();
+        var descartar = true;
+        ResultadoGuardarProductoDto resultado;
         try
         {
             ValidacionProducto.ValidarDatos(datos);
-            var resultado = await repositorio.GuardarDatosAsync(id, datos, ct);
-            if (resultado.NuevosStockBajo is { Count: > 0 } variantes)
-                await alertas.PublicarAsync(variantes);
+            await ValidacionImagenProducto.ValidarAsync(imagenes, ct);
+            var imagenPrincipal = await SubirAsync(imagenes.Producto, "imagen", intentos, ct);
+            var variantes = datos.Variantes.ToArray();
+            for (var i = 0; i < variantes.Length; i++)
+            {
+                var url = await SubirAsync(imagenes.Variantes[i], $"variantes.{i}.imagen", intentos, ct);
+                variantes[i] = variantes[i] with { ImagenUrl = url };
+            }
 
-            return resultado;
+            // Un fallo inesperado durante el commit puede dejar referencias a las imágenes nuevas.
+            descartar = false;
+            resultado = await repositorio.GuardarDatosAsync(id,
+                datos with { ImagenUrl = imagenPrincipal, Variantes = variantes }, ct);
+            descartar = !resultado.Encontrado || resultado.Error is not null;
         }
         catch (ProductoInvalidoException ex)
         {
+            descartar = true;
             return new(true, new(ex.Campo, ex.Message));
+        }
+        finally
+        {
+            if (descartar && intentos.Count > 0)
+            {
+                using var limite = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                foreach (var imagen in intentos)
+                    await almacen.DescartarAsync(imagen, limite.Token);
+            }
+        }
+
+        if (resultado.NuevosStockBajo is { Count: > 0 } variantesBajas)
+            await alertas.PublicarAsync(variantesBajas);
+
+        return resultado;
+    }
+
+    private async Task<string?> SubirAsync(
+        ArchivoImagenDto? archivo, string campo, List<string> intentos, CancellationToken ct)
+    {
+        if (archivo is null)
+            return null;
+
+        var id = $"tiendavasquez/productos/{Guid.NewGuid():N}";
+        intentos.Add(id);
+        try
+        {
+            using var contenido = archivo.Abrir();
+            return await almacen.SubirAsync(id, contenido, ct);
+        }
+        catch (AlmacenImagenesException ex)
+        {
+            throw new ProductoInvalidoException(campo, ex.Message);
         }
     }
 }

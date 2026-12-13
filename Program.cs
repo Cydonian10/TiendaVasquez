@@ -12,6 +12,7 @@ using TiendaVasquez.Infrastructure.Persistence.Seeders;
 using TiendaVasquez.Infrastructure.Repositories;
 using TiendaVasquez.Infrastructure.Realtime;
 using TiendaVasquez.Presentation.Pdf;
+using TiendaVasquez.Infrastructure.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -78,6 +79,12 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
+builder.Services.Configure<CloudinaryOpciones>(builder.Configuration.GetSection("CloudinarySettings"));
+builder.Services.AddHttpClient<IAlmacenImagenes, CloudinaryImagenes>(cliente =>
+{
+    cliente.BaseAddress = new Uri("https://api.cloudinary.com");
+    cliente.Timeout = TimeSpan.FromSeconds(20);
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddScoped<ITiendaRepository, TiendaRepository>();
 builder.Services.AddScoped<IVentaRepository, VentaRepository>();
 builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();

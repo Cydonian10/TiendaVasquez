@@ -92,7 +92,7 @@ public partial class ProductoRepository
         var unidades = datos.Unidades.Select(x => new UnidadProductoEntrada(x.Id, x.Factor, false))
             .Prepend(new(datos.UnidadPrincipal, 1, true)).ToArray();
 
-        return new(id, datos.Nombre.Trim(), datos.Descripcion?.Trim(), producto.ImagenUrl,
+        return new(id, datos.Nombre.Trim(), datos.Descripcion?.Trim(), datos.ImagenUrl ?? producto.ImagenUrl,
             marca.Id, categorias, unidades, variantes, datos.StockMinimo);
     }
 
@@ -129,7 +129,7 @@ public partial class ProductoRepository
                 pares.Add(new(atributo.Id, valorEntidad.Id));
             }
 
-            var imagen = producto.Variantes.FirstOrDefault(x => x.Id == variante.Id)?.ImagenUrl;
+            var imagen = variante.ImagenUrl ?? producto.Variantes.FirstOrDefault(x => x.Id == variante.Id)?.ImagenUrl;
             variantes.Add(new(variante.Id, variante.Precio, variante.Stock, imagen, pares, variante.PrecioCompra));
         }
 

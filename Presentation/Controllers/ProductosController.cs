@@ -30,7 +30,7 @@ public class ProductosController(
     public Task<IActionResult> Crear(CancellationToken ct) => Formulario(null, null, null, ct);
 
     [HttpPost, ValidateAntiForgeryToken]
-    public Task<IActionResult> Crear(string? datos, CancellationToken ct) => Guardar(null, datos, ct);
+    public Task<IActionResult> Crear([FromForm] ProductoEnvioModel envio, CancellationToken ct) => Guardar(null, envio, ct);
 
     [HttpGet]
     public async Task<IActionResult> Editar(Guid id, CancellationToken ct)
@@ -44,12 +44,12 @@ public class ProductosController(
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Editar(Guid id, string? datos, CancellationToken ct)
+    public async Task<IActionResult> Editar(Guid id, [FromForm] ProductoEnvioModel envio, CancellationToken ct)
     {
         if (!await obtener.Existe(id, ct))
             return NotFound();
 
-        return await Guardar(id, datos, ct);
+        return await Guardar(id, envio, ct);
     }
 
     [HttpGet]
@@ -77,8 +77,9 @@ public class ProductosController(
         return RedirectToAction(nameof(Index), new { buscar, pagina });
     }
 
-    private async Task<IActionResult> Guardar(Guid? id, string? datos, CancellationToken ct)
+    private async Task<IActionResult> Guardar(Guid? id, ProductoEnvioModel envio, CancellationToken ct)
     {
+        var datos = envio.Datos;
         ProductoCrearModel? modelo;
         try
         {
@@ -107,19 +108,18 @@ public class ProductosController(
             return await Formulario(id, datos, null, ct);
         }
 
-        var resultado = await guardar.Ejecutar(id, entrada, ct);
+        var imagenes = ProductoMapper.AImagenes(envio, Request.Form.Files, entrada.Variantes.Count);
+        var resultado = await guardar.Ejecutar(id, entrada, imagenes, ct);
         if (!resultado.Encontrado)
             return NotFound();
         if (resultado.Error is not { } error)
             return RedirectToAction(nameof(Index));
 
-        if (string.IsNullOrEmpty(error.Campo))
-        {
-            ModelState.AddModelError("", error.Mensaje);
-            return await Formulario(id, datos, null, ct);
-        }
+        ModelState.AddModelError("", error.Mensaje);
+        if (imagenes.Producto is not null || imagenes.Variantes.Any(x => x is not null))
+            ModelState.AddModelError("", "Después de corregir el error, vuelve a elegir los archivos que quieras subir.");
 
-        return await Formulario(id, datos, error, ct);
+        return await Formulario(id, datos, string.IsNullOrEmpty(error.Campo) ? null : error, ct);
     }
 
     private async Task<IActionResult> Formulario(Guid? id, string? datos, ErrorProductoDto? error, CancellationToken ct) =>

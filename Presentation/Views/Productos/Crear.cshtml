@@ -9,7 +9,7 @@
     <h1 class="flex items-center gap-3 text-2xl font-semibold"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-producto" /></svg> @ViewData["Title"]</h1>
     <p class="mt-1 text-slate-500">Define los datos del producto y cómo se mide.</p>
     <div asp-validation-summary="All" class="mt-4 text-red-700" role="alert"></div>
-    <form asp-action="@(editando ? "Editar" : "Crear")" asp-route-id="@Model.Id" method="post" id="producto-form" novalidate class="mt-6 space-y-6">
+    <form asp-action="@(editando ? "Editar" : "Crear")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" id="producto-form" novalidate class="mt-6 space-y-6">
         <input type="hidden" name="datos" id="datos" value="@Model.Datos" />
         <nav class="flex gap-1 border-b border-slate-200" role="tablist" aria-label="Secciones del producto">
             <button type="button" id="tab-datos" role="tab" aria-selected="true" aria-controls="panel-datos" class="tab-producto px-4 py-3 font-semibold border-b-2 border-indigo-600 text-indigo-700"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-producto" /></svg> Datos del producto</button>
@@ -41,6 +41,22 @@
                        aria-describedby="stockMinimo-ayuda stockMinimo-error" />
                 <p id="stockMinimo-ayuda" class="text-sm text-slate-600">En la unidad principal. Un campo vacío desactiva los avisos para este producto.</p>
                 <p id="stockMinimo-error" class="validator-hint hidden"></p>
+            </fieldset>
+            <fieldset class="fieldset min-w-0">
+                <legend class="fieldset-legend"><label for="imagen">Imagen del producto</label></legend>
+                <img id="imagen-actual" hidden alt="Imagen actual del producto" class="size-20 rounded object-cover" />
+                <input id="imagen" name="imagen" type="file" class="file-input w-full"
+                       accept="image/jpeg,image/png,image/webp" aria-describedby="imagen-ayuda" />
+                <p id="imagen-ayuda" class="text-sm text-slate-600">Opcional. JPG, PNG o WebP. Hasta 5 MB por imagen y 24 MB por guardado.</p>
+                <p id="imagen-error" class="validator-hint hidden"></p>
+            </fieldset>
+            <fieldset id="imagen-variante-simple-campo" class="fieldset min-w-0">
+                <legend class="fieldset-legend"><label for="imagen-variante-simple">Imagen de la variante base</label></legend>
+                <img id="imagen-variante-simple-actual" hidden alt="Imagen actual de la variante base" class="size-20 rounded object-cover" />
+                <input id="imagen-variante-simple" type="file" class="file-input w-full"
+                       accept="image/jpeg,image/png,image/webp" aria-describedby="imagen-variante-simple-ayuda" />
+                <p id="imagen-variante-simple-ayuda" class="text-sm text-slate-600">Opcional. Se usa si el producto no tiene variantes con atributos.</p>
+                <p id="imagen-variante-simple-error" class="validator-hint hidden"></p>
             </fieldset>
             <p class="text-sm text-slate-500 sm:col-span-2">Si dejas el precio o stock vacío, se guardará como 0. Se genera un SKU automáticamente por variante.</p>
             <fieldset class="fieldset min-w-0 sm:col-span-2"><legend class="fieldset-legend"><label for="descripcion">Descripción</label></legend><textarea id="descripcion" class="textarea w-full" placeholder="Detalles para la tienda"></textarea><span class="label">Opcional</span></fieldset>

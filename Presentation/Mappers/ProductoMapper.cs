@@ -23,6 +23,13 @@ internal static class ProductoMapper
             modelo.StockMinimo
         );
 
+    public static ImagenesProductoDto AImagenes(ProductoEnvioModel envio, IFormFileCollection archivos, int variantes) =>
+        new(AArchivo(envio.Imagen), Enumerable.Range(0, variantes)
+            .Select(i => AArchivo(archivos.GetFile($"variantes.{i}.imagen"))).ToArray());
+
+    private static ArchivoImagenDto? AArchivo(IFormFile? archivo) =>
+        archivo is null ? null : new(archivo.Length, archivo.OpenReadStream);
+
     public static ProductoCrearModel AModelo(DatosProductoDto datos) =>
         new()
         {
@@ -30,12 +37,14 @@ internal static class ProductoMapper
             Marca = datos.Marca,
             Categoria = datos.Categoria,
             Descripcion = datos.Descripcion,
+            ImagenUrl = datos.ImagenUrl,
             UnidadPrincipal = datos.UnidadPrincipal,
             StockMinimo = datos.StockMinimo,
             Unidades = datos.Unidades.Select(x => new UnidadCrearModel { Id = x.Id, Factor = x.Factor }).ToList(),
             Variantes = datos.Variantes.Select(x => new VarianteCrearModel
             {
                 Id = x.Id,
+                ImagenUrl = x.ImagenUrl,
                 Precio = x.Precio,
                 PrecioCompra = x.PrecioCompra,
                 Stock = x.Stock,

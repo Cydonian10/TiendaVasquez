@@ -41,3 +41,17 @@ Para un campo con sugerencias filtrables y valores nuevos, añade `data-buscador
 ## Correr Producto en desrrollo
 
 `DOTNET_USE_POLLING_FILE_WATCHER=1 dotnet watch run`
+
+## Imágenes de productos y variantes
+
+En el formulario de productos puedes elegir una imagen principal y una imagen para cada variante, incluida la variante base. Se admiten archivos JPG, PNG y WebP de hasta 5 MB por imagen y 24 MB en total por guardado.
+
+Configura las credenciales del entorno de Cloudinary en los secretos de desarrollo:
+
+```sh
+dotnet user-secrets set 'CloudinarySettings:CloudName' 'tu-cloud-name'
+dotnet user-secrets set 'CloudinarySettings:ApiKey' 'tu-api-key'
+dotnet user-secrets set 'CloudinarySettings:ApiSecret' 'tu-api-secret'
+```
+
+Para un despliegue, configura `CloudinarySettings__CloudName`, `CloudinarySettings__ApiKey` y `CloudinarySettings__ApiSecret` en el entorno del servidor. Al guardar, la aplicación sube los archivos a Cloudinary, que los guarda en WebP con calidad automática. PostgreSQL registra sus URLs HTTPS. Si editas un producto y dejas vacío un selector de imagen, se conserva la imagen actual. Los archivos que ya se guardaron en Cloudinary siguen allí después de reemplazar una imagen o eliminar el producto.

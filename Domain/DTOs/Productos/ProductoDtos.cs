@@ -13,11 +13,12 @@ public record DatosProductoDto(
     Guid UnidadPrincipal,
     IReadOnlyList<UnidadIngresadaDto> Unidades,
     IReadOnlyList<VarianteIngresadaDto> Variantes,
-    decimal? StockMinimo = null
+    decimal? StockMinimo = null,
+    string? ImagenUrl = null
 );
 
 public record UnidadIngresadaDto(Guid Id, decimal Factor);
-public record VarianteIngresadaDto(Guid? Id, decimal Precio, decimal Stock, IReadOnlyList<AtributoProductoDto> Atributos, decimal? PrecioCompra = null);
+public record VarianteIngresadaDto(Guid? Id, decimal Precio, decimal Stock, IReadOnlyList<AtributoProductoDto> Atributos, decimal? PrecioCompra = null, string? ImagenUrl = null);
 public record AtributoProductoDto(string Nombre, string Valor);
 
 public record ProductoListadoDto(
