@@ -117,7 +117,7 @@
         }
         if (producto.imagen) {
             const imagen = tarjeta.querySelector("img");
-            imagen.addEventListener("load", () => imagen.classList.remove("hidden"), { once: true });
+            imagen.addEventListener("load", () => imagen.classList.remove("opacity-0"), { once: true });
             imagen.src = producto.imagen;
         }
         tarjeta.addEventListener("click", () => abrirProducto(producto));

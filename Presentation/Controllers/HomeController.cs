@@ -8,14 +8,13 @@ namespace TiendaVasquez.Controllers;
 public class HomeController : Controller
 {
     [AllowAnonymous]
+    [HttpGet]
     public IActionResult Index(string? returnUrl = null)
     {
-        ViewData["ReturnUrl"] = returnUrl;
-        return View();
-    }
+        if (User.Identity?.IsAuthenticated == true)
+            return RedirectToAction("Index", User.IsInRole("ADMIN") ? "Dashboard" : "Tienda");
 
-    public IActionResult Privacy()
-    {
+        ViewData["ReturnUrl"] = returnUrl;
         return View();
     }
 

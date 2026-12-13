@@ -2,6 +2,10 @@
 @{
     Layout = null;
     var ranking = Model.MasVendidos.Length > 0;
+    var esAdmin = User.IsInRole("ADMIN");
+    var mostrarCuenta = esAdmin || User.Identity?.IsAuthenticated != true;
+    var controladorCuenta = esAdmin ? "Dashboard" : "Home";
+    var textoCuenta = esAdmin ? "Administración" : "Mi cuenta";
 }
 <!DOCTYPE html>
 <html lang="es-PE">
@@ -28,7 +32,18 @@
             </fieldset>
             <button aria-label="Buscar"><i data-lucide="search"></i></button>
         </form>
-        <a class="cuenta" href="/Home" aria-label="Mi cuenta"><i data-lucide="user-round"></i><span>Mi cuenta</span></a>
+        @if (mostrarCuenta)
+        {
+            <a class="cuenta" asp-controller="@controladorCuenta" asp-action="Index" aria-label="@textoCuenta">
+                <i data-lucide="user-round"></i><span>@textoCuenta</span>
+            </a>
+        }
+        else
+        {
+            <form asp-controller="Account" asp-action="Logout" method="post" class="cuenta">
+                <button type="submit" class="whitespace-nowrap">Cerrar sesión</button>
+            </form>
+        }
         <button class="carro" data-abrir="bolsa" aria-label="Carrito de compras">
             <i data-lucide="shopping-cart"></i><span>Carrito</span><b id="contador" aria-live="polite">0</b>
         </button>
@@ -150,7 +165,11 @@
 </main>
 <footer class="flex flex-wrap items-center justify-between gap-8">
     <a class="firma" href="/">Vásquez</a>
-    <a href="#catalogo">Tienda</a><a href="#rubros">Categorías</a><a href="/Home">Mi cuenta</a>
+    <a href="#catalogo">Tienda</a><a href="#rubros">Categorías</a>
+    @if (mostrarCuenta)
+    {
+        <a asp-controller="@controladorCuenta" asp-action="Index">@textoCuenta</a>
+    }
     <small>© @DateTime.Now.Year Ferretería Vásquez</small>
 </footer>
 <partial name="_Paneles" />

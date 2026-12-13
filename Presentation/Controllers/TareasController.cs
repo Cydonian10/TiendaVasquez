@@ -1,4 +1,5 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TiendaVasquez.Domain.UseCases.Tareas;
 using TiendaVasquez.Presentation.Mappers;
@@ -6,6 +7,7 @@ using TiendaVasquez.Presentation.Models;
 
 namespace TiendaVasquez.Presentation.Controllers;
 
+[Authorize(Roles = "ADMIN")]
 public class TareasController(
     ListarTareas listar,
     ObtenerTarea obtener,

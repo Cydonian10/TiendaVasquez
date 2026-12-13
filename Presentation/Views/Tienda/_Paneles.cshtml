@@ -6,7 +6,17 @@
         {
             case "menu":
                 <h2 id="titulo-menu">Menú</h2>
-                <nav class="grid gap-6"><a href="#catalogo">Tienda</a><a href="#rubros">Categorías</a><a href="/Home">Mi cuenta</a></nav>
+                <nav class="grid gap-6">
+                    <a href="#catalogo">Tienda</a><a href="#rubros">Categorías</a>
+                    @if (User.IsInRole("ADMIN"))
+                    {
+                        <a asp-controller="Dashboard" asp-action="Index">Administración</a>
+                    }
+                    else if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a asp-controller="Home" asp-action="Index">Mi cuenta</a>
+                    }
+                </nav>
                 break;
             case "detalle":
                 <h2 id="titulo-detalle"></h2>
