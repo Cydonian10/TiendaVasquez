@@ -2,7 +2,6 @@
 @{
     Layout = null;
     var ranking = Model.MasVendidos.Length > 0;
-    var destacado = Model.Productos.FirstOrDefault(p => p.Variantes.Any(v => v.Stock > 0));
 }
 <!DOCTYPE html>
 <html lang="es-PE">
@@ -18,44 +17,99 @@
 <body class="ferreteria">
 <div class="avance" aria-hidden="true"></div>
 <a class="sr-only focus:not-sr-only" href="#catalogo">Saltar al catálogo</a>
-<header class="barra flex items-center justify-between">
+<header class="barra">
+    <div class="superior">
+        <button class="lg:hidden" data-abrir="menu" aria-label="Menú"><i data-lucide="menu"></i></button>
+        <a href="/" class="firma"><i data-lucide="hexagon"></i>Vásquez</a>
+        <form role="search" id="buscador">
+            <fieldset class="fieldset">
+                <legend class="fieldset-legend sr-only"><label for="consulta">Buscar en el catálogo</label></legend>
+                <input id="consulta" class="input w-full" type="search" placeholder="Buscar productos, marcas o SKU">
+            </fieldset>
+            <button aria-label="Buscar"><i data-lucide="search"></i></button>
+        </form>
+        <a class="cuenta" href="/Home" aria-label="Mi cuenta"><i data-lucide="user-round"></i><span>Mi cuenta</span></a>
+        <button class="carro" data-abrir="bolsa" aria-label="Carrito de compras">
+            <i data-lucide="shopping-cart"></i><span>Carrito</span><b id="contador" aria-live="polite">0</b>
+        </button>
+    </div>
     <nav class="hidden lg:flex items-center gap-8" aria-label="Principal">
-        <a href="#catalogo">Tienda</a>
+        <a href="#catalogo" aria-current="page">Tienda</a>
         <a href="#rubros">Categorías</a>
         @if (Model.Productos.Length > 0)
         {
-            <a href="#populares">@(ranking ? "Más vendidos" : "Selección")</a>
+            <a href="#populares">@(ranking ? "Más vendidos" : "Selección de la tienda")</a>
         }
+        <button data-agricola>Maquinaria agrícola</button>
     </nav>
-    <button class="lg:hidden" data-abrir="menu" aria-label="Menú"><i data-lucide="menu"></i></button>
-    <a href="/" class="firma"><i data-lucide="hexagon"></i>Vásquez</a>
-    <div class="flex items-center gap-4 sm:gap-7">
-        <button data-abrir="buscar" aria-label="Buscar productos"><i data-lucide="search"></i></button>
-        <a class="hidden sm:block" href="/Home" aria-label="Iniciar sesión"><i data-lucide="user-round"></i></a>
-        <button class="flex items-center gap-2" data-abrir="bolsa" aria-label="Carrito de compras">
-            <i data-lucide="shopping-cart"></i><span id="contador" aria-live="polite">0</span>
-        </button>
-    </div>
 </header>
 <main>
-    <section class="campana relative overflow-hidden" aria-labelledby="titulo">
-        <picture>
-            <source media="(max-width: 640px)" srcset="/tienda/movil.webp">
-            <img src="/tienda/portada.webp" fetchpriority="high" alt="Soldador con careta y guantes trabajando en una estructura de acero">
-        </picture>
-        <div class="mensaje">
-            <p class="micro flex items-center gap-4">Ferretería Vásquez</p>
-            <h1 id="titulo">Para el taller<br>y el <em>campo.</em></h1>
-            <a class="accion" href="#catalogo">Ver catálogo <i data-lucide="arrow-up-right"></i></a>
-        </div>
-        @if (destacado is not null)
-        {
-            <button class="bajar items-center gap-3" data-id="@destacado.Id">
-                <img src="@destacado.Imagen" alt="" width="44" height="54">
-                <span class="truncate">@destacado.Nombre</span><i data-lucide="arrow-up-right"></i>
-            </button>
-        }
-    </section>
+    <nav class="ruta" aria-label="Ubicación"><a href="/">Inicio</a> / <a href="#catalogo">Tienda</a> <span id="ruta-categoria"></span></nav>
+    <div id="catalogo">
+        <aside class="filtros">
+            <button id="alternar" aria-expanded="false" aria-controls="opciones"><i data-lucide="sliders-horizontal"></i> Categorías y filtros</button>
+            <div id="opciones">
+                <h2>Categorías</h2>
+                <button aria-pressed="true" data-categoria="">Todos los productos <small>@Model.Productos.Length</small></button>
+                @foreach (var categoria in Model.Categorias)
+                {
+                    <button aria-pressed="false" data-categoria="@categoria">@categoria <small>@Model.Productos.Count(p => p.Categorias.Contains(categoria))</small></button>
+                }
+                <h2>Filtros</h2>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend"><label for="marca">Marca</label></legend>
+                    <select class="select w-full" id="marca">
+                        <option value="">Todas las marcas</option>
+                        @foreach (var marca in Model.Productos.Select(p => p.Marca).Where(m => !string.IsNullOrWhiteSpace(m)).Distinct().Order())
+                        {
+                            <option>@marca</option>
+                        }
+                    </select>
+                </fieldset>
+                <label for="stock"><input type="checkbox" class="checkbox checkbox-sm" id="stock"> Solo disponibles</label>
+                <button class="limpiar" id="limpiar">Limpiar filtros</button>
+            </div>
+        </aside>
+        <section class="resultados" aria-labelledby="titulo">
+            <h1 id="titulo">Todos los productos</h1>
+            <div class="controles">
+                <p id="conteo" role="status"></p>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend sr-only"><label for="cantidad">Productos por página</label></legend>
+                    <select class="select" id="cantidad">
+                        <option value="12">12 por página</option>
+                        <option value="24" selected>24 por página</option>
+                        <option value="48">48 por página</option>
+                    </select>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend sr-only"><label for="orden">Ordenar por</label></legend>
+                    <select class="select" id="orden">
+                        <option value="">Recomendados</option>
+                        <option value="asc">Menor precio</option>
+                        <option value="desc">Mayor precio</option>
+                        <option value="nombre">Nombre A–Z</option>
+                    </select>
+                </fieldset>
+                <div class="vistas">
+                    <button aria-label="Cuadrícula" aria-pressed="true" data-vista="grid"><i data-lucide="layout-grid"></i></button>
+                    <button aria-label="Lista" aria-pressed="false" data-vista="lista"><i data-lucide="list"></i></button>
+                </div>
+            </div>
+            <div id="articulos">
+                @foreach (var producto in Model.Productos)
+                {
+                    <partial name="_Articulo" model="producto" />
+                }
+            </div>
+            <p id="vacio" hidden>@(Model.Productos.Length == 0 ? "Próximamente encontrarás aquí los productos disponibles." : "No encontramos productos. Prueba con otra búsqueda o limpia los filtros.")</p>
+            <nav id="paginas" aria-label="Páginas del catálogo" hidden>
+                <button id="anterior" aria-label="Página anterior"><i data-lucide="arrow-left"></i></button>
+                <span id="pagina"></span>
+                <button id="siguiente" aria-label="Página siguiente"><i data-lucide="arrow-right"></i></button>
+            </nav>
+        </section>
+    </div>
     <section class="bloque" id="rubros">
         <partial name="_Cabecera" model="@("Explora por categoría")" />
         <div class="swiper">
@@ -70,30 +124,10 @@
             </div>
         </div>
     </section>
-    <section class="bloque" id="catalogo">
-        <h2>Productos destacados</h2>
-        <div class="filtros flex flex-wrap gap-3" role="group" aria-label="Filtrar por categoría">
-            <button aria-pressed="true" data-categoria="">Todos</button>
-            @foreach (var categoria in Model.Categorias)
-            {
-                <button aria-pressed="false" data-categoria="@categoria">@categoria</button>
-            }
-        </div>
-        <div class="grid grid-cols-2 gap-x-4 gap-y-9 lg:grid-cols-4">
-            @foreach (var producto in Model.Productos)
-            {
-                <partial name="_Articulo" model="producto" />
-            }
-        </div>
-        @if (Model.Productos.Length == 0)
-        {
-            <p>Próximamente encontrarás aquí los productos disponibles.</p>
-        }
-    </section>
     <aside class="promocion">
         <picture><img src="/tienda/cosecha.webp" loading="lazy" alt="Cosechadora en un campo de trigo"></picture>
         <div><p class="micro">Maquinaria agrícola</p><h2>Tiempo de cosecha</h2>
-            <button class="accion" id="agricola">Explorar maquinaria <i data-lucide="arrow-up-right"></i></button>
+            <button class="accion" data-agricola>Explorar maquinaria <i data-lucide="arrow-up-right"></i></button>
         </div>
     </aside>
     @if (Model.Productos.Length > 0)

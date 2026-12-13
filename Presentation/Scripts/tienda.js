@@ -4,10 +4,10 @@ import Swiper from "swiper";
 import { Navigation, A11y } from "swiper/modules";
 import "swiper/css";
 import "../../Styles/tienda.css";
-import { createIcons, ArrowUpRight, ArrowDown, ArrowLeft, ArrowRight, Plus, Copy,
+import { createIcons, ArrowUpRight, LayoutGrid, List, SlidersHorizontal, ArrowLeft, ArrowRight, Plus, Copy,
     ShoppingCart, Hexagon, UserRound, Menu, Search, Ruler, Tag, X } from "lucide";
 
-createIcons({ icons: { ArrowUpRight, ArrowDown, ArrowLeft, ArrowRight, Plus, Copy,
+createIcons({ icons: { ArrowUpRight, LayoutGrid, List, SlidersHorizontal, ArrowLeft, ArrowRight, Plus, Copy,
     ShoppingCart, Hexagon, UserRound, Menu, Search, Ruler, Tag, X } });
 
 const elemento = id => document.getElementById(id);
@@ -45,18 +45,10 @@ for (const slider of document.querySelectorAll(".swiper")) {
 }
 gsap.registerPlugin(ScrollTrigger);
 gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-    gsap.from(".mensaje > *", { opacity: 0, y: 18, duration: .8, stagger: .1, ease: "power3.out" });
     gsap.to(".avance", {
         scaleX: 1, ease: "none",
         scrollTrigger: { start: 0, end: "max", scrub: true }
     });
-    gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: { trigger: ".campana", start: "top top", end: "bottom top", scrub: true }
-    })
-        .to(".campana picture img", { yPercent: 20, scale: 1.12 }, 0)
-        .to(".mensaje", { yPercent: -22 }, 0);
-
     // Agrupar solo los elementos que entran juntos evita retrasos en catálogos largos.
     ScrollTrigger.batch(".bloque h2, .foto, .ventajas li", {
         start: "top 96%",
@@ -94,7 +86,6 @@ document.querySelectorAll("dialog").forEach(panel => {
     });
 });
 document.querySelectorAll("[data-abrir]").forEach(btn => btn.onclick = () => {
-    if (btn.dataset.abrir === "buscar") buscar();
     abrir(btn.dataset.abrir);
 });
 function abrirRubro(btn) {
@@ -111,16 +102,10 @@ function abrirRubro(btn) {
     abrir("rubro");
 }
 document.querySelectorAll("[data-rubro]").forEach(btn => btn.onclick = () => abrirRubro(btn));
-elemento("agricola").onclick = () => abrirRubro(document.querySelector('[data-foto="/tienda/agricola.webp"]'));
-elemento("rubro").querySelector("a").onclick = () => document.querySelector('[data-categoria=""]').click();
-document.querySelectorAll("[data-categoria]").forEach(btn => btn.onclick = () => {
-    const categoria = btn.dataset.categoria;
-    document.querySelectorAll("[data-categoria]").forEach(b => b.setAttribute("aria-pressed", b === btn));
-    document.querySelectorAll("#catalogo [data-id]").forEach(b => {
-        b.hidden = !!categoria && !porId.get(b.dataset.id).categorias.includes(categoria);
-    });
-    ScrollTrigger.refresh();
+document.querySelectorAll("[data-agricola]").forEach(btn => {
+    btn.onclick = () => abrirRubro(document.querySelector('[data-foto="/tienda/agricola.webp"]'));
 });
+elemento("rubro").querySelector("a").onclick = () => elemento("limpiar").click();
 
 const carrito = new Map();
 const clave = "vasquez.carrito.v1";
@@ -149,11 +134,16 @@ function detalle(p, seleccion) {
     elemento("titulo-detalle").textContent = p.nombre;
     elemento("descripcion").textContent = p.descripcion || p.marca;
     selector.replaceChildren(...p.variantes.map(v => new Option(v.nombre + (v.stock ? "" : " · Agotado"), v.id)));
-    if (seleccion) selector.value = seleccion;
+    selector.value = seleccion ?? (p.variantes.find(v => v.stock > 0) ?? p.variantes[0]).id;
     actualizarVariante();
     abrir("detalle");
 }
-document.querySelectorAll("[data-id]").forEach(btn => btn.onclick = () => detalle(porId.get(btn.dataset.id)));
+function abrirProducto(p) {
+    const q = normalizar(elemento("consulta").value.trim());
+    const coincidencia = q && p.variantes.find(v => normalizar(v.sku) === q || normalizar(v.nombre).includes(q));
+    detalle(p, coincidencia?.id);
+}
+document.querySelectorAll("[data-id]").forEach(btn => btn.onclick = () => abrirProducto(porId.get(btn.dataset.id)));
 
 function fila(p, v, tipo) {
     const contenedor = document.createElement(tipo);
@@ -172,20 +162,90 @@ function fila(p, v, tipo) {
     return contenedor;
 }
 const normalizar = texto => texto.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
-function buscar() {
+const articulos = elemento("articulos");
+const tarjetas = new Map([...articulos.children].map(el => [el.dataset.producto, el]));
+const catalogo = productos.map(p => {
+    const disponibles = p.variantes.filter(v => v.stock > 0);
+    const texto = normalizar([p.nombre, p.marca, ...p.categorias, ...p.variantes.flatMap(v => [v.sku, v.nombre])].join(" "));
+    const precio = Math.min(...disponibles.map(v => v.precio));
+    return { p, texto, precio };
+});
+let categoria = "";
+let pagina = 1;
+function mostrar(numero = 1) {
+    pagina = numero;
     const q = normalizar(elemento("consulta").value.trim());
-    const resultados = elemento("resultados");
-    resultados.replaceChildren();
-    for (const p of productos) {
-        const variante = p.variantes.find(v => normalizar([v.sku, v.nombre].join(" ")).includes(q));
-        if (!variante && !normalizar([p.nombre, p.marca, ...p.categorias].join(" ")).includes(q)) continue;
-        const item = fila(p, variante || p.variantes[0], "button");
-        item.onclick = () => detalle(p, variante?.id);
-        resultados.append(item);
+    const marca = elemento("marca").value;
+    const orden = elemento("orden").value;
+    const cantidad = Number(elemento("cantidad").value);
+    const lista = catalogo.filter(({ p, texto, precio }) =>
+        (!categoria || p.categorias.includes(categoria)) && (!marca || p.marca === marca)
+        && (!elemento("stock").checked || Number.isFinite(precio)) && texto.includes(q));
+    if (orden === "nombre") lista.sort((a,b) => a.p.nombre.localeCompare(b.p.nombre, "es"));
+    if (orden === "asc" || orden === "desc") {
+        lista.sort((a,b) => {
+            if (!Number.isFinite(a.precio) || !Number.isFinite(b.precio)) return a.precio - b.precio;
+            return orden === "asc" ? a.precio - b.precio : b.precio - a.precio;
+        });
     }
-    if (!resultados.childElementCount) resultados.textContent = "No encontramos productos.";
+    const inicio = (pagina - 1) * cantidad;
+    const visibles = lista.slice(inicio, inicio + cantidad);
+    articulos.replaceChildren(...visibles.map(({ p }) => tarjetas.get(p.id)));
+    elemento("titulo").textContent = categoria || (q ? "Resultados de búsqueda" : "Todos los productos");
+    elemento("ruta-categoria").textContent = categoria ? "/ " + categoria : "";
+    elemento("conteo").textContent = lista.length > 1
+        ? `Mostrando ${inicio + 1}–${inicio + visibles.length} de ${lista.length} productos`
+        : lista.length === 1 ? "1 producto" : "0 productos";
+    elemento("vacio").hidden = lista.length > 0;
+    const paginas = Math.ceil(lista.length / cantidad);
+    elemento("paginas").hidden = paginas <= 1;
+    elemento("pagina").textContent = `${pagina} de ${paginas}`;
+    elemento("anterior").disabled = pagina === 1;
+    elemento("siguiente").disabled = pagina >= paginas;
+    ScrollTrigger.refresh();
 }
-elemento("consulta").oninput = buscar;
+for (const id of ["marca", "stock", "orden", "cantidad", "consulta"]) elemento(id).oninput = () => mostrar();
+elemento("buscador").onsubmit = e => {
+    e.preventDefault();
+    mostrar();
+    elemento("titulo").scrollIntoView();
+};
+for (const [id, paso] of [["anterior", -1], ["siguiente", 1]]) {
+    elemento(id).onclick = () => {
+        mostrar(pagina + paso);
+        elemento("titulo").scrollIntoView();
+    };
+}
+elemento("alternar").onclick = e => {
+    const boton = e.currentTarget;
+    boton.setAttribute("aria-expanded", boton.getAttribute("aria-expanded") !== "true");
+};
+document.querySelectorAll("[data-categoria]").forEach(btn => btn.onclick = () => {
+    categoria = btn.dataset.categoria;
+    document.querySelectorAll("[data-categoria]").forEach(b => b.setAttribute("aria-pressed", b === btn));
+    mostrar();
+});
+elemento("limpiar").onclick = () => {
+    elemento("consulta").value = elemento("marca").value = "";
+    elemento("stock").checked = false;
+    document.querySelector('[data-categoria=""]').click();
+};
+document.querySelectorAll("[data-vista]").forEach(btn => btn.onclick = () => {
+    document.querySelectorAll("[data-vista]").forEach(b => b.setAttribute("aria-pressed", b === btn));
+    articulos.classList.toggle("lista", btn.dataset.vista === "lista");
+    ScrollTrigger.refresh();
+});
+document.querySelectorAll(".producto").forEach(el => {
+    const p = porId.get(el.dataset.producto);
+    const disponibles = p.variantes.filter(v => v.stock > 0);
+    el.querySelector(".comprar").onclick = () => {
+        if (disponibles.length !== 1 || p.variantes.length > 1) return abrirProducto(p);
+        const id = disponibles[0].id;
+        cambiar(id, (carrito.get(id) || 0) + 1);
+        abrir("bolsa");
+    };
+});
+mostrar();
 
 function cambiar(id, cantidad) {
     if (cantidad > variantes.get(id).variante.stock) return;

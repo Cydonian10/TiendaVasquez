@@ -2,12 +2,17 @@
 @{
     var opciones = Model.Variantes.Where(v => v.Stock > 0).ToArray();
 }
-<button class="producto foto" data-id="@Model.Id">
-    <img loading="lazy" alt="" src="@Model.Imagen" data-reserva="/tienda/reserva.webp">
-    <span>@Model.Nombre <i data-lucide="plus"></i></span>
-    <small>@Model.Marca · @(opciones.Length == 0 ? "Agotado" : $"{opciones.Length} {(opciones.Length == 1 ? "variante" : "variantes")}")</small>
+<article class="producto" data-producto="@Model.Id">
+    <button class="ficha" data-id="@Model.Id">
+        <img loading="lazy" alt="" src="@Model.Imagen" data-reserva="/tienda/reserva.webp">
+        <small>@Model.Marca</small>
+        <span>@Model.Nombre</span>
+    </button>
     @if (opciones.Length > 0)
     {
         <b>@(opciones.Select(v => v.Precio).Distinct().Count() > 1 ? "Desde " : "")S/ @opciones.Min(v => v.Precio).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</b>
     }
-</button>
+    <button class="comprar" disabled="@(opciones.Length == 0)">
+        @(opciones.Length == 0 ? "Agotado" : Model.Variantes.Length == 1 ? "Añadir al carrito" : "Elegir variante")
+    </button>
+</article>

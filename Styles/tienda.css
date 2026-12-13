@@ -4,9 +4,10 @@
     font-display: swap;
 }
 .ferreteria {
-    --papel: #f9fafb;
+    --papel: #fff;
     --tinta: #111b26;
-    --margen: 5vw;
+    --margen: max(4vw, (100vw - 1400px) / 2);
+    --linea: 1px solid #e1e4e8;
     background: var(--papel);
     color: var(--tinta);
     font: 15px/1.5 DM, sans-serif;
@@ -15,18 +16,8 @@
 .ferreteria button:enabled { cursor: pointer }
 .ferreteria button:disabled { opacity: .42 }
 .ferreteria :focus-visible { outline: 2px solid currentColor; outline-offset: 3px }
-.barra { height: 70px; padding: 0 var(--margen); font-size: 14px }
 .firma { display:flex; align-items:center; gap:7px; font: 900 28px/1 DM,sans-serif; text-transform: uppercase; letter-spacing: -.055em }
-.barra .firma { position: absolute; left: 50%; transform: translateX(-50%) }
-.barra nav a:hover, footer a:hover { text-decoration: underline; text-underline-offset: 6px }
-#contador { font-size: 13px; font-variant-numeric: tabular-nums }
-.campana { height: clamp(510px,72svh,740px); background: #101822; color: white; display: flex; align-items: center }
-.campana picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 71% 25% }
-.mensaje { position: relative; margin: auto 0 68px 7vw }
 .micro { font-size: 11px; text-transform: uppercase; letter-spacing: .22em; font-weight: 500 }
-.mensaje .micro:before { content: ""; height: 3px; background: #ffb42c; width: 36px }
-.campana h1 { font: 800 clamp(52px,6.3vw,115px)/.99 DM,sans-serif; letter-spacing: -.046em; margin: 25px 0 38px -.035em }
-.campana em { font-style: normal; color: #ffb42c }
 .accion {
     display: inline-flex; align-items: center; justify-content: space-between; gap: 32px;
     padding: 16px 24px; color: var(--tinta); background: var(--papel);
@@ -35,9 +26,8 @@
 .accion:hover { background: #e3dacb }
 .accion svg { transition: transform .3s }
 .accion:hover svg { transform: translateX(4px) }
-.bajar { position: absolute; bottom: 30px; right: var(--margen); font-size: 13px; display: none }
 .bloque { padding: clamp(48px,5vw,92px) var(--margen); overflow: hidden }
-.ferreteria h2 { font: 750 clamp(28px,3.3vw,60px)/1.08 DM,sans-serif; letter-spacing: -.035em; overflow-wrap: anywhere }
+.ferreteria h2 { font: 750 clamp(24px,2vw,32px)/1.08 DM,sans-serif; letter-spacing: -.035em; overflow-wrap: anywhere }
 .bloque .swiper { margin-top: 32px; overflow: visible }
 .prev,.next { display:grid; place-items:center; border:1px solid #c8c3ba; border-radius:100%; width:39px; height:39px }
 .prev:hover,.next:hover { border-color:currentColor }
@@ -46,13 +36,6 @@
 .foto img { width:100%; aspect-ratio: 1; object-fit:cover; background:#eeeae4; transition:scale .7s; clip-path: inset(0) }
 .foto:hover img { scale:1.03; clip-path:inset(1.5%) }
 .foto span { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:16px; font: 700 clamp(18px,1.55vw,28px)/1.15 DM,sans-serif; overflow-wrap:anywhere }
-.producto span { font: 500 16px/1.3 DM,sans-serif }
-.producto small { display:block; color:#655f56; margin:6px 0; overflow-wrap:anywhere }
-.producto b { font-weight:500 }
-#catalogo { border-top:1px solid #ddd8d1 }
-.filtros { margin:24px 0 32px }
-.filtros button { padding:8px 15px; border:1px solid #cbc6bd; overflow-wrap:anywhere }
-.filtros [aria-pressed=true],dialog .accion,footer { color:var(--papel); background:var(--tinta) }
 .promocion { display:grid; background:#16232e; color:white; align-items:center; overflow:hidden }
 .promocion picture { display:block; overflow:hidden }
 .avance { position:fixed; inset:0 0 auto; height:3px; background:#ffb42c; transform:scaleX(0); transform-origin:left; z-index:20; pointer-events:none }
@@ -80,17 +63,8 @@ html:has(dialog[open]) { overflow:hidden }
 .fila small { display:block; margin:6px 0 }
 .fila button { padding:6px 10px; border:1px solid #ccc }
 #total { font-size:20px }
-@media(max-width:639px) {
-    .campana picture img { object-position:85% top; filter:brightness(.67) }
-    .mensaje { text-shadow:0 1px 10px #26190780 }
-    .firma { font-size:21px }
-    .campana h1 { font-size:clamp(42px,12vw,70px) }
-}
 @media(min-width:640px) {
-    .barra { height:82px }
     .firma { font-size:32px }
-    .mensaje { margin:auto 0 auto 8vw }
-    .bajar { display:flex }
     .promocion { grid-template-columns:1fr 1fr }
     .prev,.next { width:46px; height:46px }
 }
@@ -101,16 +75,93 @@ html:has(dialog[open]) { overflow:hidden }
     .ferreteria * { transition:none!important; animation:none!important }
 }
 .ferreteria [hidden] { display:none }
-.bajar { max-width:32vw; background:#0c1723de; padding:6px 16px 6px 6px }
-.bajar img { width:44px; height:54px; object-fit:cover }
-.bajar:hover { background:#201910 }
-.campana .accion { text-shadow:none }
 
 .ferreteria .firma svg { color:#ec8300; stroke-width:4; width:1em; height:1em }
-.campana .accion,.promocion .accion { background:#ffb42c; font-weight:750; text-shadow:none }
-.campana .accion:hover,.promocion .accion:hover { background:#ffc755 }
 #rubros { padding-top:clamp(36px,3.5vw,70px) }
-@media(max-width:639px) {
-    .mensaje { margin-bottom:42px; text-shadow:0 2px 10px #000b }
-    .ferreteria .barra .firma { left:46% }
+dialog .accion,footer { background:var(--tinta); color:white }
+.promocion .accion { background:#ffb42c; font-weight:750 }
+.barra { border-bottom:var(--linea); padding:0 var(--margen); font-size:14px; font-weight:600 }
+.superior,.cuenta,.carro,#buscador,.ruta,.controles,.vistas,#paginas,#alternar,label[for=stock] {
+    display:flex; align-items:center; gap:10px
+}
+.superior { padding:20px 0 8px; gap:clamp(20px,3vw,54px) }
+.cuenta { border-right:var(--linea); padding-right:28px }
+#contador { border-radius:20px; background:var(--tinta); color:white; padding:2px 7px; font-size:12px }
+#buscador { flex:1; gap:0 }
+#buscador fieldset { flex:1; padding:0; min-width:0 }
+#consulta { height:46px; border-radius:5px 0 0 5px; padding-inline:18px; font-size:15px; box-shadow:none }
+#buscador button { display:grid; place-items:center; width:56px; height:46px; background:var(--tinta); color:white; border-radius:0 5px 5px 0 }
+.barra nav > * { padding:15px 0; border-bottom:3px solid transparent }
+.barra nav [aria-current] { border-color:#ec8300 }
+.ruta { margin:22px var(--margen); font-size:13px; color:#58616c; overflow-wrap:anywhere }
+#catalogo { display:grid; grid-template-columns: minmax(220px,20%) minmax(0,1fr); gap:2vw; margin:0 var(--margen); align-items:start }
+.filtros,.resultados { border:var(--linea); border-radius:6px; overflow:hidden; font-size:14px }
+#alternar { display:none }
+#opciones { padding:24px 20px }
+.filtros h2 { font-size:19px; margin-bottom:16px }
+.filtros h2:nth-of-type(2) { border-top:var(--linea); padding:22px 20px 0; margin:20px -20px 8px }
+[data-categoria] { display:flex; width:100%; align-items:center; justify-content:space-between; gap:6px; padding:10px; text-align:left; overflow-wrap:anywhere; border-radius:4px }
+[data-categoria] small { color:#606974; font-size:12px }
+[data-categoria]:hover { background:#f6f7f8 }
+[data-categoria][aria-pressed=true] { background:#fff3df; box-shadow:inset 3px 0 #ec8300; font-weight:700 }
+.filtros .fieldset { font-size:14px }
+label[for=stock] { margin:16px 0 24px; cursor:pointer }
+.limpiar { text-decoration:underline; text-underline-offset:4px; color:#535c67; font-size:13px }
+.resultados h1 { font-size:clamp(24px,2vw,32px); line-height:1.2; font-weight:800; letter-spacing:-.035em; margin:24px 26px 12px; overflow-wrap:anywhere; scroll-margin:18px }
+.controles { padding:0 24px 14px; flex-wrap:wrap; font-size:13px }
+#conteo { margin-right:auto }
+.controles .select { border:0; box-shadow:none; width:auto; font:600 13px DM,sans-serif; height:34px }
+.vistas { border-left:var(--linea); padding-left:14px; gap:4px }
+.vistas button,#paginas button { padding:6px; color:#737d87 }
+.vistas [aria-pressed=true] { color:var(--tinta); background:#eef0f3; border-radius:4px }
+#articulos { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0 -1px -1px 0 }
+.producto { display:flex; flex-direction:column; padding:clamp(14px,1.3vw,22px); border:var(--linea); border-left:none; margin-top:-1px; gap:12px; overflow-wrap:anywhere }
+#articulos { border-top:var(--linea) }
+.ficha { text-align:left; display:flex; flex-direction:column; flex:1; font-size:15px; font-weight:700; line-height:1.4 }
+.ficha img { width:100%; aspect-ratio:1.1; object-fit:contain; margin-bottom:18px; border-radius:4px; transition:scale .25s }
+.ficha:hover img { scale:1.025 }
+.ficha small { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#697381; margin-bottom:4px }
+.ficha span { min-height:2.8em }
+.producto b { font-size:20px; letter-spacing:-.03em; font-weight:800 }
+.comprar { color:white; background:var(--tinta); border-radius:4px; font-size:14px; font-weight:700; min-height:42px; padding:6px; transition:background .2s }
+.comprar:enabled:hover,#buscador button:hover { background:#354457 }
+#articulos.lista { grid-template-columns:1fr }
+.lista .producto { display:grid; grid-template-columns:1fr auto; align-items:center }
+.lista .ficha { display:grid; grid-template-columns:clamp(76px,11vw,140px) 1fr; column-gap:18px; grid-row:span 2 }
+.lista img { grid-row:span 2; margin:0 }
+.lista small { align-self:end }
+.lista span { align-self:start }
+.lista .comprar { padding-inline:20px }
+#paginas,#vacio { padding:20px; justify-content:center; text-align:center }
+#populares .swiper-slide { height:auto; display:flex }
+#populares .producto { width:100%; border:var(--linea); margin:0 }
+@media(max-width:1199px) {
+    #articulos:not(.lista) { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}
+@media(max-width:1023px) {
+    #catalogo { grid-template-columns:minmax(0,1fr); gap:14px }
+    #alternar { display:flex; padding:14px 18px; width:100%; font-weight:700 }
+    #alternar[aria-expanded=false] + div { display:none }
+    .superior { padding:16px 0; gap:16px }
+    .cuenta { padding:0; border:none }
+    .cuenta span,.carro span { display:none }
+}
+@media(max-width:740px) {
+    .superior { flex-wrap:wrap }
+    .firma { margin-right:auto; font-size:23px }
+    #buscador { order:1; flex-basis:100% }
+    #consulta { font-size:16px }
+    .ruta { margin-block:14px }
+    #articulos:not(.lista) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .resultados h1 { margin:18px 14px 8px }
+    .controles { padding:0 12px 8px; gap:0; justify-content:space-between }
+    #conteo { width:100%; margin-bottom:6px }
+    .controles .select { font-size:12px; padding-left:1px; padding-right:23px; background-position:calc(100% - 12px) 50%,calc(100% - 8px) 50% }
+    .vistas { padding:0; border:0; gap:0 }
+    .vistas button { padding:4px }
+    .producto { padding:11px; gap:9px }
+    .producto b { font-size:16px }
+    .comprar,.ficha { font-size:13px }
+    .lista .ficha { grid-column:span 2 }
+    .lista .comprar { padding-inline:7px }
 }
