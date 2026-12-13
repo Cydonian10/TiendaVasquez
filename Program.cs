@@ -2,6 +2,7 @@ using System.Security.Claims;
 using FluentValidation;
 using Mapster;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.EntityFrameworkCore;
@@ -37,10 +38,10 @@ builder.Services.AddDbContext<ApplicationDbContext>(
             );
         options.UseNpgsql(connectionString);
         options.UseSeeding((_, _) =>
-            SeedIdentityAsync(services, builder.Environment.IsDevelopment()).GetAwaiter().GetResult()
+            SeedIdentityAsync(services).GetAwaiter().GetResult()
         );
         options.UseAsyncSeeding(async (_, _, _) =>
-            await SeedIdentityAsync(services, builder.Environment.IsDevelopment())
+            await SeedIdentityAsync(services)
         );
     }
 );
@@ -89,6 +90,7 @@ builder.Services.AddScoped<ITiendaRepository, TiendaRepository>();
 builder.Services.AddScoped<IVentaRepository, VentaRepository>();
 builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
 builder.Services.AddSignalR();
+builder.Services.AddHealthChecks();
 builder.Services.AddSingleton<IAlertasStock, AlertasStockSignalR>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<TicketVentaPdf>();
@@ -109,6 +111,20 @@ builder.Services.AddSingleton(mappingConfig);
 
 var app = builder.Build();
 
+var forwardedHeaders = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+};
+var redProxy = app.Configuration["Proxy:RedConfiable"];
+if (!string.IsNullOrWhiteSpace(redProxy))
+{
+    if (!System.Net.IPNetwork.TryParse(redProxy, out var red) || red.PrefixLength == 0)
+        throw new InvalidOperationException("Configura Proxy:RedConfiable con la dirección o subred del proxy en formato CIDR.");
+
+    forwardedHeaders.KnownIPNetworks.Add(red);
+}
+app.UseForwardedHeaders(forwardedHeaders);
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -120,6 +136,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapStaticAssets();
+app.MapHealthChecks("/healthz");
 app.MapHub<StockHub>("/hubs/stock", opciones => opciones.CloseOnAuthenticationExpiration = true);
 app.MapControllerRoute(name: "default", pattern: "{controller=Tienda}/{action=Index}/{id?}")
     .WithStaticAssets();
@@ -139,13 +156,11 @@ if (
 app.Run();
 
 
-static async Task SeedIdentityAsync(IServiceProvider services, bool isDevelopment)
+static async Task SeedIdentityAsync(IServiceProvider services)
 {
     var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
     await RolSeeder.SeedAsync(roles);
-    if (isDevelopment)
-    {
-        var users = services.GetRequiredService<UserManager<IdentityUser>>();
-        await UsuarioSeeder.SeedAsync(users);
-    }
+    var config = services.GetRequiredService<IConfiguration>();
+    var users = services.GetRequiredService<UserManager<IdentityUser>>();
+    await UsuarioSeeder.SeedAsync(users, config["UserAdmin:AdminUser"], config["UserAdmin:AdminPassword"]);
 }

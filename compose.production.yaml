@@ -1,0 +1,60 @@
+services:
+  app:
+    build: .
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      Database__ApplyMigrationsOnStartup: "${Database__ApplyMigrationsOnStartup:-true}"
+      ConnectionStrings__DefaultConnection: "${ConnectionStrings__DefaultConnection:?Configura la conexión PostgreSQL}"
+      CloudinarySettings__CloudName: "${CloudinarySettings__CloudName:-}"
+      CloudinarySettings__ApiKey: "${CloudinarySettings__ApiKey:-}"
+      CloudinarySettings__ApiSecret: "${CloudinarySettings__ApiSecret:-}"
+      UserAdmin__AdminUser: "${UserAdmin__AdminUser:-}"
+      UserAdmin__AdminPassword: "${UserAdmin__AdminPassword:-}"
+      Proxy__RedConfiable: "${Proxy__RedConfiable:-}"
+    expose:
+      - "8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-H", "X-Forwarded-Proto: https", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      start_period: 45s
+      retries: 5
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - claves_aspnet:/home/app/.aspnet/DataProtection-Keys
+    restart: unless-stopped
+    logging:
+      driver: local
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-tiendavasquez}"
+      POSTGRES_USER: "${POSTGRES_USER:-tiendavasquez}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      start_period: 15s
+      retries: 12
+    restart: unless-stopped
+    stop_grace_period: 30s
+    logging:
+      driver: local
+
+volumes:
+  postgres_data:
+  claves_aspnet:
