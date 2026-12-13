@@ -1,5 +1,6 @@
 @model TiendaVasquez.Presentation.Models.ProductoFormularioViewModel
 @using System.Text.Json
+@using TiendaVasquez.Presentation.Models
 @{
     var editando = Model.Id.HasValue;
     ViewData["Title"] = editando ? "Editar producto" : "Nuevo producto";
@@ -42,22 +43,8 @@
                 <p id="stockMinimo-ayuda" class="text-sm text-slate-600">En la unidad principal. Un campo vacío desactiva los avisos para este producto.</p>
                 <p id="stockMinimo-error" class="validator-hint hidden"></p>
             </fieldset>
-            <fieldset class="fieldset min-w-0">
-                <legend class="fieldset-legend"><label for="imagen">Imagen del producto</label></legend>
-                <img id="imagen-actual" hidden alt="Imagen actual del producto" class="size-20 rounded object-cover" />
-                <input id="imagen" name="imagen" type="file" class="file-input w-full"
-                       accept="image/jpeg,image/png,image/webp" aria-describedby="imagen-ayuda" />
-                <p id="imagen-ayuda" class="text-sm text-slate-600">Opcional. JPG, PNG o WebP. Hasta 5 MB por imagen y 24 MB por guardado.</p>
-                <p id="imagen-error" class="validator-hint hidden"></p>
-            </fieldset>
-            <fieldset id="imagen-variante-simple-campo" class="fieldset min-w-0">
-                <legend class="fieldset-legend"><label for="imagen-variante-simple">Imagen de la variante base</label></legend>
-                <img id="imagen-variante-simple-actual" hidden alt="Imagen actual de la variante base" class="size-20 rounded object-cover" />
-                <input id="imagen-variante-simple" type="file" class="file-input w-full"
-                       accept="image/jpeg,image/png,image/webp" aria-describedby="imagen-variante-simple-ayuda" />
-                <p id="imagen-variante-simple-ayuda" class="text-sm text-slate-600">Opcional. Se usa si el producto no tiene variantes con atributos.</p>
-                <p id="imagen-variante-simple-error" class="validator-hint hidden"></p>
-            </fieldset>
+            <partial name="_ZonaImagen" model='new ZonaImagenViewModel("imagen", "Imagen del producto", "JPG, PNG o WebP · Hasta 5 MB por imagen y 24 MB por guardado", Nombre: "imagen")' />
+            <partial name="_ZonaImagen" model='new ZonaImagenViewModel("imagen-variante-simple", "Imagen de la variante base", "JPG, PNG o WebP · Hasta 5 MB", IdCampo: "imagen-variante-simple-campo")' />
             <p class="text-sm text-slate-500 sm:col-span-2">Si dejas el precio o stock vacío, se guardará como 0. Se genera un SKU automáticamente por variante.</p>
             <fieldset class="fieldset min-w-0 sm:col-span-2"><legend class="fieldset-legend"><label for="descripcion">Descripción</label></legend><textarea id="descripcion" class="textarea w-full" placeholder="Detalles para la tienda"></textarea><span class="label">Opcional</span></fieldset>
         </div>
@@ -72,6 +59,9 @@
         <div class="flex flex-wrap justify-between gap-2 pt-2"><a asp-action="Index" class="btn btn-ghost"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-volver" /></svg> Cancelar</a><div class="flex gap-2"><button type="button" id="siguiente" class="btn btn-outline"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-siguiente" /></svg> Continuar a variantes</button><button class="btn bg-indigo-600 text-white" type="submit"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-guardar" /></svg> Guardar producto</button></div></div>
     </form>
 </div>
+<template id="zona-imagen-variante">
+    <partial name="_ZonaImagen" model='new ZonaImagenViewModel("imagen-variante-__fila__", "Imagen de la variante", "JPG, PNG o WebP · Hasta 5 MB")' />
+</template>
 <script id="error-campo" type="application/json">@Html.Raw(JsonSerializer.Serialize(new { campo = Model.Error?.Campo, mensaje = Model.Error?.Mensaje }))</script>
 <script id="catalogo-atributos" type="application/json">@Html.Raw(JsonSerializer.Serialize(Model.Atributos))</script>
 <script id="catalogo-valores" type="application/json">@Html.Raw(JsonSerializer.Serialize(Model.Valores))</script>

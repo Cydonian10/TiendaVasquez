@@ -27,11 +27,12 @@ public record ProductoListadoDto(
     string Marca,
     IReadOnlyList<string> Categorias,
     IReadOnlyList<UnidadProductoDto> Unidades,
-    IReadOnlyList<VarianteProductoDto> Variantes
+    IReadOnlyList<VarianteProductoDto> Variantes,
+    string? ImagenUrl = null
 );
 
 public record UnidadProductoDto(string Nombre, decimal FactorConversion, bool EsPrincipal);
-public record VarianteProductoDto(string Sku, decimal Precio, decimal Stock, IReadOnlyList<AtributoProductoDto> Atributos, decimal? PrecioCompra = null);
+public record VarianteProductoDto(string Sku, decimal Precio, decimal Stock, IReadOnlyList<AtributoProductoDto> Atributos, decimal? PrecioCompra = null, string? ImagenUrl = null);
 public record ListadoProductosDto(IReadOnlyList<ProductoListadoDto> Productos, string? Buscar, int Pagina, int TotalPaginas, int TotalProductos);
 public record ProductoParaEliminarDto(Guid Id, string Nombre, int TotalVariantes);
 public record AtributoDisponibleDto(Guid Id, string Nombre);
@@ -45,5 +46,6 @@ public record CatalogosProductoDto(
 );
 
 public record ErrorProductoDto(string Campo, string Mensaje);
-public record ResultadoGuardarProductoDto(bool Encontrado, ErrorProductoDto? Error = null, IReadOnlyList<StockBajoDto>? NuevosStockBajo = null);
+public record ResultadoGuardarProductoDto(bool Encontrado, ErrorProductoDto? Error = null,
+    IReadOnlyList<StockBajoDto>? NuevosStockBajo = null, IReadOnlyList<string>? ImagenesReemplazadas = null);
 public enum ResultadoEliminarProducto { Eliminado, NoEncontrado, Error }

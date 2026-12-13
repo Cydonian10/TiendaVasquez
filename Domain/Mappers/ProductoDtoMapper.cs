@@ -15,7 +15,8 @@ internal static class ProductoDtoMapper
                 .Select(x => new UnidadProductoDto(x.UnidadMedida.Nombre, x.FactorConversion, x.EsPrincipal)).ToList(),
             producto.Variantes.OrderBy(x => x.Sku)
                 .Select(x => new VarianteProductoDto(x.Sku, x.Precio, x.Stock,
-                    x.Atributos.OrderBy(a => a.Atributo.Nombre).Select(Atributo).ToList(), x.PrecioCompra)).ToList()
+                    x.Atributos.OrderBy(a => a.Atributo.Nombre).Select(Atributo).ToList(), x.PrecioCompra, x.ImagenUrl)).ToList(),
+            producto.ImagenUrl
         );
 
     public static DatosProductoDto ADatos(Producto producto) =>

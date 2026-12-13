@@ -75,26 +75,14 @@
           aria-describedby="compra-variante-${c}-error" value="${escape(f.precioCompra)}" />
         <p id="compra-variante-${c}-error" class="validator-hint hidden"></p>
       </fieldset><fieldset class="fieldset min-w-32 flex-1"><legend class="fieldset-legend"><label for="stock-variante-${c}">Stock</label></legend><input id="stock-variante-${c}" type="number" min="0" step="0.0001" class="input validator input-sm stock w-full" value="${escape(f.stock)}" /><p id="stock-variante-${c}-error" class="validator-hint hidden"></p></fieldset><button type="button" class="btn btn-ghost btn-sm"><svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#catalogo-eliminar" /></svg> Quitar</button></div>`;
-      row.insertAdjacentHTML('beforeend', `<fieldset class="fieldset min-w-0 mt-2">
-        <legend class="fieldset-legend"><label for="imagen-variante-${c}">Imagen de la variante</label></legend>
-        <img hidden alt="Imagen actual de la variante" class="size-20 rounded object-cover" />
-        <input id="imagen-variante-${c}" type="file" class="file-input file-input-sm imagen w-full"
-          accept="image/jpeg,image/png,image/webp" aria-describedby="imagen-variante-${c}-ayuda" />
-        <p id="imagen-variante-${c}-ayuda" class="text-sm text-slate-600">Opcional. JPG, PNG o WebP. Hasta 5 MB.</p>
-        <p id="imagen-variante-${c}-error" class="validator-hint hidden"></p>
-      </fieldset>`);
-      mostrarImagen(row.querySelector('img'), f.imagenUrl);
+      row.insertAdjacentHTML('beforeend', $('zona-imagen-variante').innerHTML.replaceAll('__fila__', String(c)));
       const selector = row.querySelector('.imagen');
       const seleccionado = archivosVariantes.get(f);
-      if (seleccionado) {
-        const archivos = new DataTransfer();
-        archivos.items.add(seleccionado);
-        selector.files = archivos.files;
-      }
-      selector.onchange = () => {
-        if (selector.files.length) archivosVariantes.set(f, selector.files[0]);
+      if (seleccionado) asignarArchivo(selector, seleccionado);
+      configurarZonaImagen(selector, () => f.imagenUrl, archivo => {
+        if (archivo) archivosVariantes.set(f, archivo);
         else archivosVariantes.delete(f);
-      };
+      });
       row.querySelector('.precio').oninput = e => f.precio = e.target.value; row.querySelector('.stock').oninput = e => f.stock = e.target.value;
       row.querySelector('.precioCompra').oninput = e => f.precioCompra = e.target.value;
       row.querySelector('button').onclick = () => { if (f.id && !confirm('¿Eliminar esta variante y sus datos?')) return; filas.splice(i, 1); mostrar(); if (intentado) validar(); }; container.append(row);
@@ -111,6 +99,81 @@
     if (archivo.type && !['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type))
       return 'Selecciona una imagen JPG, PNG o WebP.';
     return '';
+  }
+  function asignarArchivo(selector, archivo) {
+    const transferencia = new DataTransfer();
+    transferencia.items.add(archivo);
+    selector.files = transferencia.files;
+  }
+  function configurarZonaImagen(selector, obtenerImagenActual, alCambiar) {
+    const zona = selector.closest('[data-zona-imagen]');
+    const vistaPrevia = zona.querySelector('[data-vista-imagen]');
+    const ilustracion = zona.querySelector('[data-ilustracion-imagen]');
+    const estado = zona.querySelector('[data-estado-imagen]');
+    const accion = zona.querySelector('[data-accion-imagen]');
+    const titulo = 'Arrastra una imagen aquí';
+    const actualizarEstado = (texto, conImagen) => {
+      estado.textContent = texto;
+      estado.title = texto === titulo ? '' : texto;
+      ilustracion.hidden = conImagen;
+      accion.textContent = conImagen ? 'Cambiar imagen' : 'Elegir archivo';
+    };
+    const mostrar = () => {
+      vistaPrevia.hidden = true;
+      vistaPrevia.removeAttribute('src');
+      const archivo = selector.files[0];
+      if (!archivo || validarImagen(selector, archivo)) {
+        mostrarImagen(vistaPrevia, obtenerImagenActual());
+        actualizarEstado(vistaPrevia.hidden ? titulo : 'Imagen actual', !vistaPrevia.hidden);
+        return;
+      }
+
+      const temporal = URL.createObjectURL(archivo);
+      actualizarEstado(archivo.name, true);
+      vistaPrevia.src = temporal;
+      vistaPrevia.hidden = false;
+      vistaPrevia.decode().catch(() => {
+        if (vistaPrevia.src !== temporal) return;
+        vistaPrevia.hidden = true;
+        ilustracion.hidden = false;
+      }).finally(() => URL.revokeObjectURL(temporal));
+    };
+
+    vistaPrevia.addEventListener('error', () => {
+      vistaPrevia.hidden = true;
+      ilustracion.hidden = false;
+    });
+
+    zona.addEventListener('dragover', evento => {
+      if (!evento.dataTransfer.types.includes('Files')) return;
+      evento.preventDefault();
+      evento.dataTransfer.dropEffect = 'copy';
+      zona.dataset.arrastrando = 'true';
+    });
+    zona.addEventListener('dragleave', evento => {
+      if (!zona.contains(evento.relatedTarget)) delete zona.dataset.arrastrando;
+    });
+    zona.addEventListener('drop', evento => {
+      evento.preventDefault();
+      delete zona.dataset.arrastrando;
+      const archivos = evento.dataTransfer.files;
+      const aviso = archivos.length === 1
+        ? validarImagen(selector, archivos[0])
+        : 'Arrastra un solo archivo de imagen a esta zona.';
+      if (aviso) {
+        error(selector, aviso);
+        return;
+      }
+
+      asignarArchivo(selector, archivos[0]);
+      selector.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    selector.addEventListener('change', () => {
+      alCambiar?.(selector.files[0]);
+      mostrar();
+      error(selector, validarImagen(selector));
+    });
+    mostrar();
   }
   function imagenesElegidas() {
     return $('atributos').children.length
@@ -170,10 +233,11 @@
     const anteriores = new Map(filas.map(f => [clave(f.atributos), f]));
     const nuevas = new Set(combinaciones.map(clave));
     if ((filas.some(f => f.id && !nuevas.has(clave(f.atributos))) || varianteSimpleId) && !confirm('Se eliminarán variantes existentes y sus datos. ¿Continuar?')) return;
-    filas = combinaciones.map(atributos => anteriores.get(clave(atributos)) || ({ atributos, precio: $('precio').value, precioCompra: $('precioCompra').value, stock: $('stock').value })); varianteSimpleId = null; imagenBase = null; $('imagen-variante-simple').value = ''; $('imagen-variante-simple-actual').hidden = true; generado = true; $('aviso').textContent = ''; mostrar();
+    filas = combinaciones.map(atributos => anteriores.get(clave(atributos)) || ({ atributos, precio: $('precio').value, precioCompra: $('precioCompra').value, stock: $('stock').value })); varianteSimpleId = null; imagenBase = null; $('imagen-variante-simple').value = ''; generado = true; $('aviso').textContent = ''; mostrar();
+    $('imagen-variante-simple').dispatchEvent(new Event('change'));
   };
   form.addEventListener('input', e => { if (intentado && e.target.matches('input, select, textarea')) validar(); else if (e.target.getAttribute('aria-invalid') === 'true') error(e.target, ''); });
-  form.addEventListener('change', e => { if (intentado && e.target.matches('input, select')) validar(); else if (e.target.getAttribute('aria-invalid') === 'true') error(e.target, ''); });
+  form.addEventListener('change', e => { if (e.target.type === 'file' && !intentado) return; if (intentado && e.target.matches('input, select')) validar(); else if (e.target.getAttribute('aria-invalid') === 'true') error(e.target, ''); });
   form.onsubmit = e => {
     intentado = true; const { primero } = validar();
     if (primero) { e.preventDefault(); enfocar(primero); return; }
@@ -190,10 +254,8 @@
     try {
       const d = JSON.parse($('datos').value); for (const k of ['nombre','marca','categoria','descripcion']) $(k).value = d[k] || '';
       imagenProducto = d.imagenUrl;
-      mostrarImagen($('imagen-actual'), imagenProducto);
       if (!d.variantes?.[0]?.atributos?.length) {
         imagenBase = d.variantes?.[0]?.imagenUrl;
-        mostrarImagen($('imagen-variante-simple-actual'), imagenBase);
       }
       $('stockMinimo').value = d.stockMinimo ?? '';
       $('principal').value = d.unidadPrincipal || ''; (d.unidades || []).forEach(u => unidad(u.id, u.factor)); filas = d.variantes || [];
@@ -201,6 +263,8 @@
       else { const grupos = new Map(); filas.forEach(v => (v.atributos || []).forEach(a => { if (!grupos.has(a.nombre)) grupos.set(a.nombre, new Set()); grupos.get(a.nombre).add(a.valor); })); grupos.forEach((v,k) => atributo(k, [...v].join(', '))); if (grupos.size) { generado = true; mostrar(); } else if (filas.length) { $('precio').value = filas[0].precio; $('precioCompra').value = filas[0].precioCompra ?? ''; $('stock').value = filas[0].stock; varianteSimpleId = filas[0].id || null; filas = []; } }
     } catch (_) { $('aviso').textContent = 'No se pudieron recuperar los datos ingresados.'; }
   }
+  configurarZonaImagen($('imagen'), () => imagenProducto);
+  configurarZonaImagen($('imagen-variante-simple'), () => imagenBase);
   const servidor = JSON.parse($('error-campo').textContent);
   if (servidor.campo) {
     const partes = servidor.campo.split('.'); let control = null;

@@ -65,6 +65,13 @@ public class GuardarProducto(
             }
         }
 
+        if (resultado.ImagenesReemplazadas is { Count: > 0 } reemplazadas)
+        {
+            using var limite = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            await Parallel.ForEachAsync(reemplazadas, new ParallelOptions { MaxDegreeOfParallelism = 4 },
+                (url, _) => new ValueTask(almacen.EliminarReemplazadaAsync(url, limite.Token)));
+        }
+
         if (resultado.NuevosStockBajo is { Count: > 0 } variantesBajas)
             await alertas.PublicarAsync(variantesBajas);
 

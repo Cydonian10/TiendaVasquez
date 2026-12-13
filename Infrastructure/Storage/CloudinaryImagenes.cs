@@ -65,12 +65,36 @@ internal sealed class CloudinaryImagenes(
         throw new AlmacenImagenesException("No se pudo subir la imagen a Cloudinary. Inténtalo de nuevo.");
     }
 
-    public async Task DescartarAsync(string id, CancellationToken ct)
+    public Task DescartarAsync(string id, CancellationToken ct) => EliminarAsync(id, invalidar: false, ct);
+
+    public Task EliminarReemplazadaAsync(string url, CancellationToken ct)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            uri.Scheme != Uri.UriSchemeHttps || uri.Host != "res.cloudinary.com" || !uri.IsDefaultPort)
+            return Task.CompletedTask;
+
+        var segmentos = uri.AbsolutePath.Split('/');
+        if (segmentos is not ["", var nube, "image", "upload", var version, "tiendavasquez", "productos", var archivo] ||
+            nube != opciones.Value.CloudName || version.Length < 2 || version[0] != 'v' ||
+            !version[1..].All(char.IsAsciiDigit))
+            return Task.CompletedTask;
+
+        var partes = archivo.Split('.');
+        if (partes is not [var id, "webp" or "jpg" or "jpeg" or "png"] || !Guid.TryParseExact(id, "N", out _))
+            return Task.CompletedTask;
+
+        return EliminarAsync($"tiendavasquez/productos/{id}", invalidar: true, ct);
+    }
+
+    private async Task EliminarAsync(string id, bool invalidar, CancellationToken ct)
     {
         try
         {
             using var formulario = new MultipartFormDataContent();
-            Firmar(formulario, new(StringComparer.Ordinal) { ["public_id"] = id });
+            var parametros = new SortedDictionary<string, string>(StringComparer.Ordinal) { ["public_id"] = id };
+            if (invalidar)
+                parametros["invalidate"] = "true";
+            Firmar(formulario, parametros);
             using var respuesta = await EnviarAsync("destroy", formulario, ct);
             if (respuesta.IsSuccessStatusCode)
             {

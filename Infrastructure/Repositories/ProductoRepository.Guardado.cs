@@ -27,15 +27,17 @@ public partial class ProductoRepository
                     : [];
                 var entrada = await ResolverReferenciasAsync(db, id, producto, datos, ct);
                 ValidacionProducto.ValidarReferencias(entrada);
+                var imagenesAnteriores = ImagenesReemplazadas(producto, datos);
                 await db.SaveChangesAsync(ct);
                 await GuardarInternoAsync(db, producto, entrada, ct);
+                var imagenesSinUso = await FiltrarImagenesSinUsoAsync(db, imagenesAnteriores, ct);
                 var nuevosStockBajo = entrada.StockMinimo is { } minimo
                     ? db.ChangeTracker.Entries<Variante>().Select(x => x.Entity)
                         .Where(x => x.ProductoId == producto.Id && x.Stock <= minimo && !variantesAntesBajas.Contains(x.Id))
                         .Select(x => new StockBajoDto(producto.Id, producto.Nombre, x.Sku, x.Stock, minimo)).ToList()
                     : [];
                 await transaccion.CommitAsync(ct);
-                return new(true, NuevosStockBajo: nuevosStockBajo);
+                return new(true, NuevosStockBajo: nuevosStockBajo, ImagenesReemplazadas: imagenesSinUso);
             }
             catch (DbUpdateException ex) when (intento < 9 && EsColisionSku(ex))
             {
@@ -46,6 +48,34 @@ public partial class ProductoRepository
                 return new(true, new("", "No se pudo guardar el producto. Revisa los datos e inténtalo de nuevo."));
             }
         }
+    }
+
+    private static string[] ImagenesReemplazadas(Producto producto, DatosProductoDto datos)
+    {
+        var cambios = datos.Variantes.Where(x => x.Id.HasValue && x.ImagenUrl is not null)
+            .ToLookup(x => x.Id!.Value);
+        var reemplazadas = producto.Variantes
+            .Where(x => cambios[x.Id].Any(nueva => nueva.ImagenUrl != x.ImagenUrl))
+            .Select(x => x.ImagenUrl);
+        if (datos.ImagenUrl is not null && datos.ImagenUrl != producto.ImagenUrl)
+            reemplazadas = reemplazadas.Append(producto.ImagenUrl);
+
+        return reemplazadas.OfType<string>().Distinct().ToArray();
+    }
+
+    private static async Task<string[]> FiltrarImagenesSinUsoAsync(
+        ApplicationDbContext db, string[] urls, CancellationToken ct)
+    {
+        if (urls.Length == 0)
+            return [];
+
+        var enUso = await db.Productos.Where(x => x.ImagenUrl != null && urls.Contains(x.ImagenUrl))
+            .Select(x => x.ImagenUrl)
+            .Union(db.Set<Variante>().Where(x => x.ImagenUrl != null && urls.Contains(x.ImagenUrl))
+                .Select(x => x.ImagenUrl))
+            .ToListAsync(ct);
+
+        return urls.Except(enUso.OfType<string>()).ToArray();
     }
 
     private static async Task<ProductoEntrada> ResolverReferenciasAsync(

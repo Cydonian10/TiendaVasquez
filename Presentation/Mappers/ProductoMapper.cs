@@ -72,10 +72,27 @@ internal static class ProductoMapper
                 producto.Unidades.Select(x => new UnidadProductoViewModel(x.Nombre, x.FactorConversion, x.EsPrincipal)).ToList(),
                 producto.Variantes.Select(x => new VarianteProductoViewModel(
                     x.Sku, x.Precio, x.Stock,
-                    x.Atributos.Select(a => new AtributoVarianteViewModel(a.Nombre, a.Valor)).ToList(), x.PrecioCompra)).ToList()
+                    x.Atributos.Select(a => new AtributoVarianteViewModel(a.Nombre, a.Valor)).ToList(), x.PrecioCompra)).ToList(),
+                UrlImagen(producto.ImagenUrl) ?? producto.Variantes.Select(x => UrlImagen(x.ImagenUrl)).FirstOrDefault(x => x is not null)
             )).ToList(),
             listado.Buscar, listado.Pagina, listado.TotalPaginas, listado.TotalProductos
         );
+
+    private static string? UrlImagen(string? valor)
+    {
+        if (string.IsNullOrWhiteSpace(valor))
+            return null;
+
+        var url = valor.Trim();
+        if (url.StartsWith("~/", StringComparison.Ordinal))
+            url = url[1..];
+
+        if (url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal) && !url.Contains('\\'))
+            return url;
+
+        return Uri.TryCreate(url, UriKind.Absolute, out var externa) &&
+            externa.Scheme is "http" or "https" ? externa.AbsoluteUri : null;
+    }
 
     public static ProductoEliminarViewModel AConfirmacion(ProductoParaEliminarDto producto, string? buscar, int pagina) =>
         new(producto.Id, producto.Nombre, producto.TotalVariantes, buscar, pagina);
